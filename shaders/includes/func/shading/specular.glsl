@@ -74,7 +74,7 @@ vec3 calcSpecular(
 	float NdotV,
 	float NdotH
 ) {
-
+	alpha = max(alpha, 0.005); // To stop divide by zero
 	float alpha2 = alpha*alpha;
     float k = alpha*0.5;
 

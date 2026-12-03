@@ -10,11 +10,10 @@
 #include "/includes/lib/material.glsl"
 #include "/includes/settings/lighting.glsl"
 #include "/includes/func/pixelize.glsl"
-#include "/includes/func/srgb_conversion.glsl"
+#include "/includes/func/color/srgb_conversion.glsl"
 #include "/includes/lib/space_conversion.glsl"
 #include "/includes/lib/shadows/shadow.glsl"
 #include "/includes/lib/pbr.glsl"
-
 /*
 Naming:
 V - surface to eye/view
@@ -22,10 +21,13 @@ L - surface to light
 */
 
 //TODONOWBUTLATER: these are temp: they should be vec4 with alpha storing lux value and should get resolved on prepare to multiply rgb*a
-vec3 CelestialColor = srgbToLinear(0.9*PI*vec3(0.988, 0.898, 0.8));
-vec3 SkyLightColor = srgbToLinear(0.4*vec3(0.784, 0.878, 0.878));
-vec3 LocalLightColor = srgbToLinear(0.4*vec3(0.96, 0.85, 0.8));
-float EmissionStrength = 0.6*PI;
+vec3 LocalLightColor = 0.2*srgbToLinear(vec3(219, 172, 101)/255);
+float EmissionStrength = 0.05;
+
+struct RadianceOutput {
+	vec3 visibility;
+	float NdotL;
+};
 
 vec3 calcRadiance(Material material, float VdotH, float NdotL, float NdotV, float NdotH, float LdotV) {
     float alpha = material.roughness;
@@ -55,34 +57,41 @@ vec3 calcRadiance(Material material, vec3 v, vec3 l) {
 }
 
 // PIN: radiance function
-vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel) {
-    vec3 posWorld = viewToWorld(posView);
-    posWorld = pixelize(posWorld, ShadingPixelization);
-    posView = worldToView(posWorld);
-    vec3 v = -normalize(posView);
-    //////
-    vec3 normals = material.normals;
-    vec3 albedo = material.albedo;
-    float emission = material.emission;
-    float metallic = material.metallic;
+vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel, out RadianceOutput outData) {
+	vec3 posWorld = viewToWorld(posView);
 
-    float localLight = lightLevel.x;
-    float skyLight = lightLevel.y;
+	if (getPixelization(ShadingPixelization) != None) {
+	    posWorld = pixelize(posWorld, ShadingPixelization);
+	    posView = worldToView(posWorld);
+	}
 
-    float NdotL = 0;
-    vec3 directBRDF = calcRadiance(material, v, l, NdotL);
-    // shadow
-    
-    vec3 shadowOffset = getPixelization(ShadowPixelization) > 0 ? viewToWorldDir(normals) : vec3(0);
-    vec3 light = NdotL > 0.002 ? gatherLightSamples(viewToCamera(posView), normals) : vec3(0);
-    //
+	vec3 v = -normalize(posView);
+	//////
+	vec3 normals = material.normals;
+	vec3 albedo = material.albedo;
+	float emission = material.emission;
+	float metallic = material.metallic;
 
-    vec3 reflectedRadiance = directBRDF*NdotL*CelestialColor*light; // PBR realistic
-    vec3 emittedRadiance = emission*EmissionStrength*albedo; // PBR realistic
+	float localLight = lightLevel.x;
+	float skyLight = lightLevel.y;
 
-    vec3 indirectDiffuse = (1-metallic) * (localLight*LocalLightColor + skyLight*SkyLightColor)*albedo; // PBR unrealistic
+	float NdotL = 0;
+	vec3 directBRDF = calcRadiance(material, v, l, NdotL);
+	// shadow
 
-    return reflectedRadiance + emittedRadiance + indirectDiffuse;
+	vec3 shadowOffset = getPixelization(ShadowPixelization) > 0 ? viewToWorldDir(normals) : vec3(0);
+	vec3 light = NdotL > 0.002 ? gatherLightSamples(viewToCamera(posView), normals) : vec3(0);
+	//
+
+	vec3 reflectedRadiance = directBRDF*NdotL*lightRadiance*light; // PBR realistic
+	vec3 emittedRadiance = emission*EmissionStrength*albedo; // PBR realistic
+
+	vec3 indirectDiffuse = (1-metallic) * (localLight*LocalLightColor + skyLight*fogColor)*albedo; // PBR unrealistic
+
+	outData.visibility = light;
+	outData.NdotL = NdotL;
+
+	return reflectedRadiance + emittedRadiance + indirectDiffuse;
 }
 
 #endif

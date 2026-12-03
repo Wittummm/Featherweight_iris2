@@ -51,6 +51,9 @@ Material Mat(vec3 albedo, uvec4 gbuffer) {
     vec4 gbuffer0; vec4 gbuffer1; readGBuffer(gbuffer, gbuffer0, gbuffer1);
     return Mat(albedo, gbuffer0, gbuffer1);
 }
+Material Mat(vec3 albedo) {
+    return Mat(albedo, gbuffer0Default, gbuffer1Default);
+}
 #endif
 #endif
 

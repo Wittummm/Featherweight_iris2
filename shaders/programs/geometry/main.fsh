@@ -6,7 +6,9 @@
 #include "/includes/func/pixelize.glsl"
 #include "/includes/lib/material.glsl"
 #include "/includes/lib/lighting.glsl"
-#include "/includes/func/srgb_conversion.glsl"
+#include "/includes/func/color/srgb_conversion.glsl"
+#include "/includes/func/fog/applyFog.glsl"
+#include "/includes/func/fog/calcFogColor.glsl"
 
 in vec2 lightLevel;
 #ifdef PROGRAM_GEOMETRY_BASIC
@@ -48,11 +50,10 @@ void main() {
 	vec2 dx = dFdx(texCoord);
 	vec2 dy = dFdy(texCoord);
 
-    Scene = vec4(vertColor.rgb, 1) * textureGrad(albedoAtlas, texCoord, dx, dy);
+    Scene = textureGrad(albedoAtlas, texCoord, dx, dy);
     discardCutout(Scene); // discard will trash derivatives but not ensure it will terminate, so we store derivatives beforehand.
-    Scene = srgbToLinear(Scene);
-
-    LightLevel = lightLevel;
+    Scene = srgbToLinear(vec4(vertColor.rgb, 1) * Scene); // Linearize, as we work in linear rgb
+    LightLevel = writeLight(lightLevel);
     
     #ifdef PBR_ENABLED
         mat3 tbn = tbnNormalTangent(vertNormal, tangent);
@@ -64,11 +65,22 @@ void main() {
         gbuffer1.rg = writeNormals(tbn * reconstructZ(normal * NormalMapStrength));
         
         Gbuffer = writeGBuffer(gbuffer0, gbuffer1);
+    #else
+	    vec4 gbuffer0 = gbuffer0Default;
+	    vec4 gbuffer1 = gbuffer1Default;
     #endif
 
 	#ifdef FORWARD
+		vec3 posCamera = viewToCamera(vertPosition);
+		float dist = length(posCamera);
+		vec3 dirWorld = posCamera/dist;
+	
 		Material material = Mat(Scene.rgb, gbuffer0, gbuffer1);
 
-		shade(Scene.rgb, material, vertPosition, lightLevel);
+		RadianceOutput radianceOut;
+		shade(Scene.rgb, material, vertPosition, remapLight(lightLevel), radianceOut);
+
+		applyFog(Scene.rgb, dist, calcFogColor(dirWorld, dist), dirWorld);
 	#endif
+	Scene = writeScene(Scene);
 }

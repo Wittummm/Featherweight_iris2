@@ -21,9 +21,11 @@ void main() {
 	vec3 posView = mul(vaPosition, modelViewMatrix).xyz;
 	vec4 posClip = mul(vec4(posView, 1), projectionMatrix);
 	//////////
+	#if !(defined PROGRAM_GEOMETRY_SKY_BASIC || defined PROGRAM_GEOMETRY_SKY_TEXTURED)
 	lightLevel = vaLightLevel;
+	#endif
 	lightLevel.y *= vaColor.a; // Apply AO to indirect lighting(the sky light)
-
+	
 	texCoord = vaUV;
 	vertPosition = posView.xyz;
 	gl_Position = posClip;

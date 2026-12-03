@@ -1,0 +1,1 @@
+#include "/programs/prepare/sky_hosek_wilkie/prepare_solar_radiance.glsl"

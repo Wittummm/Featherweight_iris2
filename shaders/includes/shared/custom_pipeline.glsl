@@ -1,8 +1,12 @@
 #ifndef pipeline_defines_glsl
 #define pipeline_defines_glsl
 
-// Specific to Featherweight
+#include "/includes/shared/buffers/ssbo_main.glsl"
 
+// Specific to Featherweight
+/*
+const int colortex0Format = R11F_G11F_B10F;
+*/
 #define SCENE_FORMAT r11f_g11f_b10f  // Must be lowercase, or else will fail on some drivers // should find a better place to put this in
 
 // Uniforms
@@ -11,10 +15,17 @@ uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform usampler2D colortex2;
 
+uniform sampler3D hosekWilkieCoefficientLUTTex;
+uniform sampler3D hosekWilkieRadianceLUTTex;
+uniform sampler3D hosekWilkieSolarRadianceLUTTex;
+
 uniform sampler2D shadowcolor0;
-////
+//// Custom Built In uniforms
 uniform vec2 screenSize;
 uniform vec2 oneOverScreenSize;
+
+uniform float seaLevel;
+uniform float cameraAltitude;
 
 uniform vec3 lightPosition;
 uniform vec3 moonDirection;
@@ -22,9 +33,68 @@ uniform vec3 sunDirection;
 uniform vec3 lightDirection;
 uniform vec3 upDirection;
 
+uniform vec3 sunDirectionWorld;
+uniform vec3 moonDirectionWorld;
+uniform vec3 lightDirectionWorld;
+
 uniform sampler2D lightMapTex;
 
-uniform vec2 shadowMapSize; 
+uniform vec2 shadowMapSize;
+
+uniform float renderDistance;
+uniform float renderDistance2;
+uniform float oneOverRenderDistance;
+uniform float oneOverRenderDistance2;
+
+uniform float nearPlane;
+uniform float farPlane;
+uniform vec2 fov; 
+
+uniform vec3 vanillaFogColor;
+uniform float vanillaFogStart;
+uniform float vanillaFogEnd;
+uniform vec3 vanillaSkyColor;
+
+uniform float cameraAltitude;
+uniform vec2 cameraLightLevel;
+uniform float smoothMood;
+uniform float smoothSkyLight;
+/// Custom uniforms
+uniform bool IsFirstFrame;
+//// Changes
+uniform bool SkyParamsChanged;
+uniform bool SunZenithChanged;
+uniform bool SunParamsChanged;
+uniform bool MoonParamsChanged;
+
+uniform bool isNight;
+uniform float normalizedSunElevation;
+uniform float previousElevationIndex;
+uniform float elevationX;
+uniform vec3 groundAlbedo;
+uniform vec3 FogExtinction;
+uniform float SkyTurbidityTerm;
+
+uniform float fakeCurvature;
+uniform float SunBrightnessMult;
+uniform float sunRadiusRadians;
+uniform float sinSunRadiusRadians;
+uniform float atmosphereCompensation;
+uniform float cosSunRadiusRadians;
+
+uniform float moonIllumination;
+uniform float MoonBrightnessMult;
+uniform float moonRadiusRadians;
+uniform float sinMoonRadiusRadians;
+uniform float cosMoonRadiusRadians;
+
+uniform float moonToSunIrradianceRatio;
+
+uniform float minLogLuminance;
+uniform float logLuminanceRange;
+uniform float oneOverLogLuminanceRange;
+
+uniform float ExposureCompensationExp2;
 
 // Custom behavior
 #ifdef CUTOUT
@@ -57,12 +127,15 @@ mat3 mul(mat3 a, mat3 b) {
     return a * b;
 }
 
+/// Helper functions
+float unmix(float min, float max, float value) {
+    return (value - min) / (min - max);
+}
 
+float remap(float inMin, float inMax, float outMin, float outMax, float value) {
+    return mix(outMin, outMax, (value - inMin) / (inMax - inMin));
+}
 // Variables
-#define renderDistance far
-#define nearPlane near
-#define farPlane far*4.0
-
 #define sceneTex colortex0
 #define sceneImg colorimg0
 #define lightTex colortex1
@@ -100,7 +173,8 @@ Note that these dont follow Iris core profile 1:1, but a custom one by Featherwe
 #define vaUV gl_MultiTexCoord0.xy // vec2 fix rhis
 // no vaUV1 for now cuz its behavior is bad in both core and compat(its a fake uniform)
 
-#define vaLightLevel mul(gl_MultiTexCoord1, gl_TextureMatrix[1]).xy; // vec2
+//#define vaLightLevel mul(gl_MultiTexCoord1, gl_TextureMatrix[1]).xy 
+#define vaLightLevel gl_MultiTexCoord1.xy/240.0 // Divide by 240 cuz we want 0 as minimum instead of 1/32 or whatever
 
 #include "/includes/shared/math_const.glsl"
 #include "/includes/shared/internal/samplers.glsl"

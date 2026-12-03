@@ -1,0 +1,1 @@
+#include "/programs/prepare/sky_hosek_wilkie/prepare_radiance_coefficients.glsl"

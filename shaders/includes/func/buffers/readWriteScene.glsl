@@ -1,15 +1,15 @@
-// Allows for intercepting values written to fbo, if it is not used for a long time then REMOVE: it, 2025/21/7
+// Allows for intercepting values written to fbo.
 
 #ifndef readWriteScene_glsl
 #define readWriteScene_glsl
 
-const float compressionFactor = 1.0; //2.5
+#define COMPRESSION_FACTOR 1 // INTERNAL, dont edit. Get range of 65000 * x
 
 vec3 readScene(vec3 compressed) {
-    return compressed*compressionFactor;
+    return compressed * COMPRESSION_FACTOR;
 }
 vec3 writeScene(vec3 linear) {
-    return linear/compressionFactor;
+    return linear * (1.0/COMPRESSION_FACTOR);
 }
 
 vec4 readScene(vec4 compressed) {

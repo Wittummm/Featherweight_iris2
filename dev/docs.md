@@ -9,9 +9,15 @@ This shader is meant to be lightweight, as in the name. So every texture sample,
 - `shadowColor` RGB565, stores transmitted rgb(premultiplied)
 
 ### Shader programs
-Names listed here are final program names
-- `deferred`, shade program
-- `composite80`, debug program
+Names listed here are final(iris facing) program names
+- `setup10-12` build sky luts
+- `prepare10`, prepare sky values
+- `deferred20`, shade pass
+- `composite85` build luminance histogram
+- `composite86` resolve luminance histogram
+- `composite90`, tonemap, expose, srgb conversion (everything after should be non hdr and in srgb)
+- `composite95`, debug program
+- `final.csh` update last values
 
 ### Defines
 `filename_ext` marks that the file has been included and exists in the file. The casing is exact one to one match with file name.
@@ -19,15 +25,16 @@ Names listed here are final program names
 settings
 
 ### Personal Naming Conventions
- - **Casing**
-    - (Future Runtime) Settings values = PascalCase
-    - Out buffers = PascalCase
-    - Defines(Actual defines, even after patches) = UPPER_SNAKE_CASE
- - Light level = [0, 1]
- - Light Brightness = [0, ∞) adjusted for brightness
- - "Light" with no context refers to directional light ie sun/moon light
- - To avoid ambiguity we should avoid naming things with vague relation **especially** for objects. Examples:
-  (Object) `playerPosition` could be intepreted likely as "position of the player" or unlikely "player space position". (Non-Object)`worldPosition` could be intepreted likely as "the position in the world" or unlikely "position of the world"(this is the unlikely case as we cant *usually* move worlds but objects such as players are moveable)
+- **Casing**
+	- Constants, `UPPER_SNAKE_CASE`
+	- Dynamic(uniforms, varyings, settings, etc), `PascalCase`
+	- Local Variables, `camelCase`
+- Out buffers = PascalCase
+- Light level = [0, 1]
+- Light Brightness = [0, ∞) adjusted for brightness
+- "Light" with no context refers to directional light ie sun/moon light
+- To avoid ambiguity we should avoid naming things with vague relation **especially** for objects. Examples:
+(Object) `playerPosition` could be intepreted likely as "position of the player" or unlikely "player space position". (Non-Object)`worldPosition` could be intepreted likely as "the position in the world" or unlikely "position of the world"(this is the unlikely case as we cant *usually* move worlds but objects such as players are moveable)
   Instead we should name things like `posPlayer`, `posWorld` meaning "position in player (space)" and "position in world (space)".
 
 ### Comment Tags
@@ -51,6 +58,8 @@ settings
 - `CONFIGTODO` to add this config to user accessible settings.
 - `AP_ISSUE` an issue/bug with aperture
 - `TEMP` temporary
+- `AI_HUMAN_REVIEWED_xxx` where xxx is 0-100%. This states its ai code but reviewed by a human where 100% is each line is reviewed and read by a human. 
+- `SHOULD_CPU` should be implemented on cpu instead, but usually due to restrictions of Optifine pipeline which has limited cpu control, it is not possible.
 
 ### File Structure
     - `func` folder should contain **pipeline agnostic** code, meaning its pure glsl and not tied to any platform or pipeline. Name should follow function in file 1:1, if multiple functions exist then we can depart and use snake_case like normal.

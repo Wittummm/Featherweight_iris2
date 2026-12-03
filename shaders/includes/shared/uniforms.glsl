@@ -32,23 +32,23 @@ uniform float nightVision;
 uniform ivec2 eyeBrightness;
 uniform ivec2 eyeBrightnessSmooth;
 uniform float playerMood;
-uniform float constantMood;
+uniform float mood;
 uniform float currentPlayerArmor;
 
 // World, Weather, Environment
 uniform int moonPhase;
 uniform int worldTime;
 uniform int worldDay;
-uniform float far;
-uniform float near;
+//uniform float far; // use renderDistance, farPlane
+//uniform float near; // use nearPlane
 uniform float rainStrength;
 uniform float thunderStrength;
 uniform float wetness;
 uniform float sunAngle;
-uniform vec3 fogColor;
-uniform float fogStart;
-uniform float fogEnd;
-uniform vec3 skyColor;
+//uniform vec3 fogColor; // use vanilla prefixed uniforms
+//uniform float fogStart;
+//uniform float fogEnd;
+//uniform vec3 skyColor;
 uniform vec3 relativeEyePosition;
 uniform vec3 moonPosition;
 uniform vec3 sunPosition;
@@ -95,6 +95,6 @@ uniform mat4 shadowProjectionInverse; // must need shadow pass to exist, work
 uniform mat3 normalMatrix;
 
 #include "/includes/shared/custom_pipeline.glsl"
-#include "/includes/settings/_base.glsl"
+#include "/includes/settings/base.glsl"
 
 #endif

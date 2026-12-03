@@ -4,8 +4,8 @@
 //////////////////////////////
 
 // PIN!
-bool shade(out vec3 color, inout Material material, vec3 posView, vec2 lightLevel) {
-	color = calcRadiance(posView, lightDirection, material, lightLevel);
+bool shade(out vec3 color, inout Material material, vec3 posView, vec2 lightLevel, out RadianceOutput radianceOut) {
+	color = calcRadiance(posView, lightDirection, material, lightLevel, radianceOut);
 
 	return false; // Returns if material was edited or not
 }

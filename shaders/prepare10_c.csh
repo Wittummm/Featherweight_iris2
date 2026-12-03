@@ -1,0 +1,1 @@
+#include "/programs/prepare/sky_hosek_wilkie/prepare_average_radiance.glsl"

@@ -27,7 +27,7 @@ uint getSampleCount(float radius2, float quality, float maxSamples) { // max sam
 	return uint(max(PI * radius2 * quality * maxSamples, 1));
 }
 uint getSampleCount(float radius2) {
-	return getSampleCount(radius2, ShadowSamplesQuality, shadowSamples);
+	return getSampleCount(radius2, ShadowSamplesQuality, shadowSamples * pow(shadowDistance/48.0, 2));
 }
 float shadowRadius = ShadowSoftness/(shadowDistance*2); // Meters/ShadowRange = Radius in Texels(how many pixel radius it is)
 float shadowRadius2 = shadowRadius*shadowRadius;
@@ -76,40 +76,45 @@ vec4 transformShadowPos(vec4 shadowClipPos, vec3 normalsShadowClip, float NdotL)
 
 	float biasMult = max(distortFac, shadowBiasDistortFacMin * mix(1, 0.5, NdotL) )*ShadowDistortBias*9.0;
 	vec3 bias = 20*biasMult*normalsShadowClip;
-	shadowClipPos.xyz += (bias * ShadowBias * zSkew) / shadowMapResolution;
+	shadowClipPos.xyz += (bias * ShadowBias * zSkew) * (1.0/shadowMapResolution) * max(shadowDistance/60.0, 0.5); // Bias should correlate to resolution and distance
 	shadowClipPos.xyz = distortShadow(shadowClipPos.xyz);
 	
 	return shadowClipPos;
 }
 
-vec3 gatherLightSamples(vec4 posShadowClip, vec3 normalsView, int cascade, uint sampleCount) {
-	vec3 _posShadowScreen = shadowClipToShadowScreen(posShadowClip);
-	if (clamp(_posShadowScreen, 0, 1) != _posShadowScreen) return vec3(1);
-	
+vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, uint sampleCount) {
+	if (ShadowsEnabled == Off) return vec3(1.0);
+
+	float strengthFade; float softnessFade;
+	fadeShadows(posCamera, strengthFade, softnessFade);
+	if (strengthFade <= 0) return vec3(1.0);
+
+	vec4 posShadowClip = cameraToShadowClip(posCamera);
+	if (clamp(posShadowClip.xyz, -posShadowClip.w, posShadowClip.w) != posShadowClip.xyz) return vec3(1);
+
+	float oneOverSampleCount = 1.0/sampleCount;
 	vec3 total = vec3(0);
 	float NdotL = max(dot(normalsView, lightDirection), 0);
 	vec3 normalsShadowClip = cameraToShadowClipDir(normalsView);
-	
+
 	for (int i = 0; i < sampleCount; ++i) {
 		if (ShadowFilter == PCF) {
-			vec2 offset = goldenDiskSample(i, sampleCount);
-			posShadowClip.xy += offset * shadowRadius * posShadowClip.w;
+			vec2 offset = goldenDiskSample(i, oneOverSampleCount);
+			posShadowClip.xy += offset * shadowRadius * posShadowClip.w * softnessFade;
 		}
 		
 		vec3 posShadowScreen = shadowClipToShadowScreen(transformShadowPos(posShadowClip, normalsShadowClip, NdotL)); 
 		
 		vec3 visibility = calcVisibility(posShadowScreen, cascade); 
 		total += visibility;
-    }
-   
-   total /= float(sampleCount);
-   total = 1-((1-total)*step(ShadowThreshold, 1-total)); // Threshold shadow to reduce sillouete, not sure if this is optimal formula. Also unsure if its even a good shader feature or its too minor and should be culled
-    
-    return total;
-}
+	}
 
-vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, uint sampleCount) {
-	return gatherLightSamples(cameraToShadowClip(posCamera), normalsView, cascade, sampleCount);
+	total *= oneOverSampleCount;
+	total = 1-total; // Convert to shadow, as is an easier space to work in
+	total *= step(ShadowThreshold, total);
+	total *= strengthFade;
+
+	return 1-total; // Convert back to light, as is easier for external to work with
 }
 vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade) {
 	return gatherLightSamples(posCamera, normalsView, cascade, shadowSampleCount); 
@@ -122,7 +127,7 @@ vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, uint sampleCount) {
 	int cascade = getCascade(posCamera);
 	if (cascade < 0) return vec3(0.0);
 	
-	return gatherLightSamples(cameraToShadowClip(posCamera), normalsView, cascade, sampleCount);
+	return gatherLightSamples(posCamera, normalsView, cascade, sampleCount);
 }
 vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView) {
 	return gatherLightSamples(posCamera, normalsView, shadowSampleCount); 

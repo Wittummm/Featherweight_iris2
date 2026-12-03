@@ -27,6 +27,27 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 	- Nearest, Linear, PCF shadows
 		- Shadow bias based on distort factor, some slope bias
 	- Debug Mode
-- 0.2.0.0, 2026/10/13, Building up features
+- 0.2.0.0, 2026/11/13, Building up features
 	- Reworked shadow code so it is more scalable. Uses more broken down functions
 	- Colored Shadows(RGB565), No proper blending, first render first color. Works properly with PCF
+- 0.3.0.0, 2027/11/14-2027/12/3, Sky, Fog, Hdr, tonemap, auto exposure
+	- Updated Readme. Added performance and ai point.
+	- Fixed when shadows is disabled it becomes dark.
+	- Fixed colored shadows not respecting vertex color(ie for water shadows).
+	- Fixed shadows not fading. It was unadded.
+	- Fixed shadow sample count not being consistent across various shadow distances.
+	- Fixed shadow bias not scaling with shadow distance.
+	- Added Border Fog + Atmospheric Fog(Exponential non-height fog)
+	- Added Hosek-Wilkie Sky
+		- Optimized redundant back and forth cos/acos calculations
+		- ~54 linear texture samples per frame/sun move/property change
+		- Doesnt handle darkness as is not practical even if you coild handle fog, you cannot handle the sky
+	- HDR, Tonemap, Exposure
+		- No auto exposure, only manual for now
+		- Tonemappers: None, Reinhard, ACES(Unreal), Hejl, AgX
+		- Changed to tonemap in composite so passes can write directly as sdr, ie for debugging passes
+	- Sun, simple untextured Moon disks, day and night time sky
+	- Auto Exposure
+		- Histogram with optional trimming
+		- Center weighing(optional)
+		- Non full res histogram sampling(skip pixels, no mips/downsample)

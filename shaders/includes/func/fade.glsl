@@ -2,11 +2,12 @@
 #define fade_glsl
 #include "/includes/settings/shadows.glsl"
 
-void fadeShadows(vec3 playerPos, out float alpha, out float softness) {
+// TODOEVENTUALLY: Theres some divisions by distance here that can be swapped to multiplications by distance on the counterpart's
+void fadeShadows(vec3 posCamera, out float alpha, out float softness) {
     alpha = 1;
     softness = 1;
     if (ShadowFadeShape == CIRCLE) {
-        float dist = length(playerPos.xyz)/shadowDistance;
+        float dist = length(posCamera)/shadowDistance;
 
         if (ShadowFadeStrength > 0 && dist > ShadowFadeStart) { 
             alpha = 1-((dist - ShadowFadeStart) * ShadowFadeStrength); 
@@ -16,8 +17,8 @@ void fadeShadows(vec3 playerPos, out float alpha, out float softness) {
         } 
 
     } else if (ShadowFadeShape == BOX) {
-        vec3 dist = abs(playerPos.xyz/shadowDistance);
-        float maxAxis = max(dist.x,max(dist.y,dist.z));
+        vec3 dist = abs(posCamera.xyz);
+        float maxAxis = max(dist.x,max(dist.y,dist.z))/shadowDistance;
     
         if (ShadowFadeStrength > 0 && maxAxis > ShadowFadeStart) {
             alpha = 1-((maxAxis-ShadowFadeStart)*ShadowFadeStrength);

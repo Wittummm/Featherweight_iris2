@@ -110,7 +110,7 @@ struct Text {
 // Fills the global text object with default values
 void beginText(ivec2 fragPos, ivec2 textPos) {
     text.result      = vec4(0.0);
-    text.fgCol       = vec4(1.0);
+    text.fgCol       = vec4(0.8,0.7,0.7,1);
     text.bgCol       = vec4(0.0, 0.0, 0.0, 0.6);
     text.fragPos     = fragPos;
     text.textPos     = textPos;

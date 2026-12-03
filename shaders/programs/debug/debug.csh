@@ -7,9 +7,16 @@ layout (local_size_x = 8, local_size_y = 8) in;
 #include "/includes/func/linearizeDepth.glsl"
 #include "/includes/settings/debug.glsl"
 #include "/includes/settings/pbr.glsl"
+#include "/includes/lib/sky/sky_hosek_wilkie.glsl"
+#include "/includes/func/color/srgb_conversion.glsl"
+#include "/includes/func/cameraWeighing.glsl"
 
 layout(SCENE_FORMAT) uniform image2D sceneImg;
 layout (GBUFFER_FORMAT) uniform uimage2D gbufferImg;
+
+float exp2EV100FromCamera(float aperture, float shutterSpeed, float sensitivity) {
+    return (aperture * aperture)/shutterSpeed * 100.0/sensitivity;
+}
 
 ivec2 moveTo(int position, ivec2 coord) {
     if ((_ScreenMode == SLICE) && position >= 0) {
@@ -82,7 +89,7 @@ Material mat(ivec2 t, vec4 color) {
 }
 
 void main() {
-    if (!DebugEnabled) return;
+    if (DebugEnabled == Off) return;
     if (any(greaterThanEqual(gl_GlobalInvocationID.xy, screenSize))) return;
     ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
     ivec2 squareCoord = ivec2(coord * vec2(aspectRatio, 1)); // scale to square grid based on height
@@ -117,7 +124,7 @@ void main() {
         vec3 baseNorm = vec3(0,1,0);
         t = moveTo(_ShowDepth, coord);
         if (clip(t, _ShowDepth)) { 
-            color.rgb = linearizeDepthFull(loadDepthTex(t), 0.0005, renderDistance).rrr; 
+            color.rgb = linearizeDepth(loadDepthTex(t), 0.0005, renderDistance).rrr; 
         }
     
         #ifdef PBR_ENABLED
@@ -148,22 +155,44 @@ void main() {
         if (clip(t, _ShowLightLevel)) {
             color.rgb = vec3(loadLightTex(t).xy, 0);
         }
-
+        
+        t = moveTo(_ShowSkyLUT, coord);
+        if (clip(t, _ShowSkyLUT)) {
+        	
+        	ivec3 pos = ivec3( vec3(t*oneOverScreenSize, _ZSlider) * (textureSize(hosekWilkieRadianceLUTTex, 0)-1.0) );
+           color.rgb = texelFetch(hosekWilkieRadianceLUTTex, pos, 0).rgb*0.01;
+        }
+        
+        t = moveTo(_ShowSkyLUT2, coord);
+        if (clip(t, _ShowSkyLUT2)) {
+        	
+        	ivec3 pos = ivec3( vec3(t*oneOverScreenSize, _ZSlider) * (textureSize(hosekWilkieCoefficientLUTTex, 0)-1.0) );
+           color.rgb = texelFetch(hosekWilkieCoefficientLUTTex, pos, 0).rgb*0.01;
+        }
+        
+        t = moveTo(_ShowSkyLUT3, coord);
+        if (clip(t, _ShowSkyLUT3)) {
+        	
+        	ivec3 pos = ivec3( vec3(t*oneOverScreenSize, _ZSlider) * (textureSize(hosekWilkieSolarRadianceLUTTex, 0)-1.0) );
+           color.rgb = texelFetch(hosekWilkieSolarRadianceLUTTex, pos, 0).rgb*0.01;
+        }
+        
+        t = moveTo(_ShowCameraWeighing, coord);
+        if (clip(t, _ShowCameraWeighing)) {
+           color.rgb = vec3(calcCameraWeighing(t*oneOverScreenSize));
+        }
+       
         // Display shadow map texture
         if (ShadowsEnabled) {
-            t = ivec2(vec2(moveTo(_ShowShadowMap, ivec2(coord*(shadowMapSize/1536.0)) ))); // calibrate based on 1024px
-            if (clip(t, _ShowShadowMap) && all(lessThan(t, shadowMapSize))) {
-                vec2 pos = ((vec2(t))/shadowMapSize);
-    
-                float shadowDepth = sampleShadowTex(pos, _DebugShadowCascadeIndex);
+            t = moveTo(_ShowShadowMap, squareCoord);
+            if (clip(t, _ShowShadowMap)) {
+                float shadowDepth = sampleShadowTex(t*oneOverScreenSize, _DebugShadowCascadeIndex);
                 color.rgb = shadowDepth.rrr * (shadowDepth < 1 ? 1 : 0.0);
             }
             
-                        t = ivec2(vec2(moveTo(_ShowShadowColor, ivec2(coord*(shadowMapSize/1536.0)) ))); // calibrate based on 1024px
-            if (clip(t, _ShowShadowColor) && all(lessThan(t, shadowMapSize))) {
-                vec2 pos = ((vec2(t))/shadowMapSize);
-    
-                vec4 shadowColor = sampleShadowColorTex(pos, _DebugShadowCascadeIndex);
+           t = moveTo(_ShowShadowColor, squareCoord);
+            if (clip(t, _ShowShadowColor)) {
+                vec4 shadowColor = sampleShadowColorTex(t*oneOverScreenSize, _DebugShadowCascadeIndex);
                 color.rgb = shadowColor.rgb;
             }
         }
@@ -171,11 +200,43 @@ void main() {
 
     // Visualize Settings //
     //TODOREMOVE: causes shit ton of lag, so bye bye, will probably be redone from scratch, kept for reference
-    /*
-    vec4 uiCoord = vec4(scale(coord), scale(ivec2(10, screenSize.y - 10)));
+    
+    vec4 uiCoord = vec4(scale(coord), scale(ivec2(100, screenSize.y - 10)));
     int line = 0;
-
+    
     if (_DebugStats) {
+    	
+    	
+    	float minExp2EV100 = exp2EV100FromCamera(1.2, 1/32.0, 3200); // Higher = Darker
+float maxExp2EV100 = exp2EV100FromCamera(11, 1/90.0, 1); // Lower = Brighter
+		const float sensorSensitivity = 100;
+    const float lightMeterCalibration = 12.5;
+    const float vignetteAttenuation = 0.65;
+    float exp2ev100 = (sceneLuminance*sensorSensitivity/lightMeterCalibration);
+
+
+        newStat(uiCoord, line);
+        printFloat(log2(minExp2EV100)); printLine();
+        printFloat(log2(maxExp2EV100)); printLine();
+        printFloat(log2(exp2ev100)); printLine();
+        printFloat(log2(sceneLuminance)); printLine();
+        endText(color.rgb);
+        
+     
+    	
+    	/*
+        newStat(uiCoord, line);
+        printVec3(solarIrradiance); printLine();
+        printVec3(lunarIrradiance*1000); printLine();
+        endText(color.rgb);
+        */
+        
+        /*
+    	newStat(uiCoord, line);
+    	printString((_U,_p,_d,_a,_t,_e,_space,_S,_k,_y,_colon));
+        printBool(sunAngleChanged || skyTurbidityTermChanged || skyAlbedoTermChanged);
+        endText(color.rgb);
+    	
         newStat(uiCoord, line);
         printFloat(frameTime*1000); printString((_space, _m, _s));
         endText(color.rgb);
@@ -185,7 +246,7 @@ void main() {
         printString((_opsqr));
         printFloat(nearPlane);
         printString((_comma));
-        printFloat(renderDistance);
+        printFloat(farPlane);
         printString((_clsqr));
         endText(color.rgb);
 
@@ -199,15 +260,16 @@ void main() {
         }
         //newStat(uiCoord, line);
         //printString((_S,_h,_a,_d,_o,_w,_s,_colon,_O,_f,_f));
-        endText(color.rgb);
-    }*/
+        //endText(color.rgb);
+       */
+    }
 
     if (all(lessThanEqual(color, vec4(-1)))) {
         color.rgb = loadSceneTex(coord);
     } else {
         //color *= 25000;
         color.a = 1;
-    }
+    } 
 
-    if (color.a > 0) imageStore(sceneImg, coord, writeScene(color));
+    if (color.a > 0) imageStore(sceneImg, coord, writeScene(linearToSRGB(color)));
 }

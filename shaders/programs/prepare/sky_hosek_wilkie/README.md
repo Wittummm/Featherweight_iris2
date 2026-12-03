@@ -1,0 +1,1 @@
+This contains the code the prepares for hosek wilkie, theres many variables that only need to be computed per frame/sometimes. So this does that
