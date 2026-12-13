@@ -12,7 +12,7 @@ vec3 calcAtmosphericFog(float distance, vec3 viewDirectionWorld, float eyeHeight
 	return transmittance;
 }
 
-vec3 calcAtmosphericFog(float distance, vec3 fogColor, vec3 viewDirectionWorld) {
+vec3 calcAtmosphericFog(float distance, vec3 viewDirectionWorld) {
 	return calcAtmosphericFog(distance, viewDirectionWorld, cameraAltitude, FogExtinction*FogDensity);
 }
 
@@ -26,17 +26,22 @@ float calcBorderFog(float distNormalized) {
 void applyFog(inout vec3 color, vec3 transmittance, vec3 fogColor) {
     color = color*transmittance + fogColor*(1.0 - transmittance);
 }
-void applyFog(inout vec3 color, float dist, vec3 fogColor, vec3 dirWorld) {
-	vec3 transmittance = vec3(1);
+void applyFog(inout vec3 color, float dist, vec3 fogColor, vec3 dirWorld, float light) {
+	vec3 transmittance = vec3(-1);
 	if (AtmosphericFog == On) {
-	transmittance = calcAtmosphericFog(dist, fogColor, dirWorld);
+		transmittance = calcAtmosphericFog(dist, dirWorld);
 	}
 
 	if (BorderFog == On) {
-		transmittance *= calcBorderFog(dist*oneOverRenderDistance);
+		float borderFog = calcBorderFog(dist*oneOverRenderDistance);
+		transmittance *= borderFog;
 	}
 
+	fogColor = lerp(fogColor, fogColor*light, transmittance); // Account for lighting, but not in fogged areas because it looks wrong with vanilla AO.
 	applyFog(color, transmittance, fogColor);
+}
+void applyFog(inout vec3 color, float dist, vec3 fogColor, vec3 dirWorld) {
+	applyFog(color, dist, fogColor, dirWorld, 1.0);
 }
 
 #endif

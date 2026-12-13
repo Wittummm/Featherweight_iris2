@@ -10,7 +10,7 @@
 #include "/includes/func/fog/applyFog.glsl"
 #include "/includes/func/fog/calcFogColor.glsl"
 
-in vec2 lightLevel;
+in vec2 lightCoord;
 #ifdef PROGRAM_GEOMETRY_BASIC
 flat in vec3 vertColor;
 #else
@@ -36,7 +36,7 @@ layout(location = 1) out vec2 LightLevel;
 #endif
 
 #ifdef PBR_ENABLED
-mat3 t = mul(mat3(gbufferModelViewInverse), normalMatrix);
+mat3 t = mul(normalMatrix, mat3(gbufferModelViewInverse));
 mat3 tbnNormalTangent(vec3 normal, vec4 tangent) {
     mat3 tbnMatrix;
     tbnMatrix[0] = normalize(t * tangent.xyz);
@@ -53,7 +53,7 @@ void main() {
     Scene = textureGrad(albedoAtlas, texCoord, dx, dy);
     discardCutout(Scene); // discard will trash derivatives but not ensure it will terminate, so we store derivatives beforehand.
     Scene = srgbToLinear(vec4(vertColor.rgb, 1) * Scene); // Linearize, as we work in linear rgb
-    LightLevel = writeLight(lightLevel);
+    LightLevel = writeLight(lightCoord);
     
     #ifdef PBR_ENABLED
         mat3 tbn = tbnNormalTangent(vertNormal, tangent);
@@ -74,13 +74,14 @@ void main() {
 		vec3 posCamera = viewToCamera(vertPosition);
 		float dist = length(posCamera);
 		vec3 dirWorld = posCamera/dist;
+		vec2 lightLevel = remapLight(lightCoord);
 	
 		Material material = Mat(Scene.rgb, gbuffer0, gbuffer1);
 
 		RadianceOutput radianceOut;
-		shade(Scene.rgb, material, vertPosition, remapLight(lightLevel), radianceOut);
+		shade(Scene.rgb, material, vertPosition, lightLevel, radianceOut);
 
-		applyFog(Scene.rgb, dist, calcFogColor(dirWorld, dist), dirWorld);
+		applyFog(Scene.rgb, dist, calcFogColor(dirWorld, dist), dirWorld, lightLevel.y);
 	#endif
 	Scene = writeScene(Scene);
 }

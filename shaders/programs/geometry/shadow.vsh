@@ -6,8 +6,8 @@
 out vec2 texCoord;
 
 void main() {
-	vec3 posView = mul(vaPosition, modelViewMatrix).xyz;
-	vec4 posClip = mul(vec4(posView, 1), projectionMatrix);
+	vec3 posView = mul(modelViewMatrix, vaPosition).xyz;
+	vec4 posClip = mul(projectionMatrix, vec4(posView, 1));
 
 	gl_Position.xyz = distortShadow(posClip.xyz);
 	gl_Position.w = posClip.w;

@@ -17,7 +17,6 @@ shared uint localHistogram[128]; // Stores the luminance
  [1] https://bruop.github.io/exposure/
  [2] https://google.github.io/filament/Filament.md.html#imagingpipeline/physicallybasedcamera
 */
-
 const float sensorSensitivity = 100;
 const float lightMeterCalibration = 12.5;
 const float vignetteAttenuation = 0.65;
@@ -101,7 +100,7 @@ void main() {
 		float luminance = exp2(((1.0/127.0) * logLuminanceRange * weightedLogAverage) + minLogLuminance);
 		
 		float speed = luminance > sceneLuminance ? AutoExposureBrightenSpeed : AutoExposureDarkenSpeed; 
-		sceneLuminance = mix(luminance, sceneLuminance, exp2(-frameTime*speed)); 
+		sceneLuminance = lerp(luminance, sceneLuminance, exp2(-frameTime*speed)); 
 		exposure = calcExposure(sceneLuminance);
 	}
 }

@@ -14,7 +14,7 @@ int shadowSamples = int(ShadowSamples*1000000);
 /// General Shadows
 const float shadowIntervalSize = 1.0;
 
-#define ShadowsEnabled true // [false true]
+#define ShadowsEnabled On // [Off On]
 
 #define ShadowCascadeCount 1 // Is on iris, iris doesnt do csm, means theres one cascade
 const int shadowMapResolution = 420; // [128 192 256 420 512 640 768 896 1024 1280 1536 1792 2048 2560 3072 4096]
@@ -34,11 +34,11 @@ float pixelMult = getPixelization(ShadowPixelization) == None ? 1.0 : 24.0/getPi
 float ShadowBias = SHADOW_BIAS*max(pixelMult*0.75, 1);
 #define ShadowDistortBias 1 // [0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2 ] Multipler on Distort factor of Shadow Bias
 #define ShadowBiasDistortFacMin 1 // [0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2] Clamp on Distort factor of Shadow Bias
-float minMult = ShadowFilter == PCF ? mix(1, 3, ShadowSoftness) : 1;
+float minMult = ShadowFilter == PCF ? lerp(1, 3, ShadowSoftness) : 1;
 float shadowBiasDistortFacMin = ShadowBiasDistortFacMin * pow(shadowMapResolution/256.0, 0.65) * minMult;
 #define ShadowBiasZSkew 4 // [0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3 3.1 3.2 3.3 3.4 3.5 3.6 3.7 3.8 3.9 4 4.1 4.2 4.3 4.4 4.5 4.6 4.7 4.8 4.9 5 5.1 5.2 5.3 5.4 5.5 5.6 5.7 5.8 5.9 6 6.1 6.2 6.3 6.4 6.5 6.6 6.7 6.8 6.9 7 7.1 7.2 7.3 7.4 7.5 7.6 7.7 7.8 7.9 8 ] How much weighted to bias in Z instead of along normals, higher increases acne but reduces peter panning
 float upness = max(dot(lightDirection, upDirection), 0);
-vec3 zSkew = normalize(vec3(1, 1, ShadowBiasZSkew * mix(0.1, 1, upness*upness)));
+vec3 zSkew = normalize(vec3(1, 1, ShadowBiasZSkew * lerp(0.1, 1, upness*upness)));
 
 // Shadow Fading Out
 #define CIRCLE 1
@@ -46,7 +46,7 @@ vec3 zSkew = normalize(vec3(1, 1, ShadowBiasZSkew * mix(0.1, 1, upness*upness)))
 #define ShadowFadeShape BOX // [None BOX CIRCLE]
 #define ShadowFadeStrength 7 // [0 1 2 3 4 5 6 7 8 9 10]
 #define SHADOW_FADE_START 0.9 // [0.5 0.6 0.7 0.75 0.8 0.85 0.9 0.95]
-const float circleCompensation = mix(1, sqrt(2), 0.25);
+float circleCompensation = lerp(1, sqrt(2), 0.25);
 float ShadowFadeStart = ShadowFadeShape == CIRCLE ? SHADOW_FADE_START * circleCompensation : SHADOW_FADE_START;
 float ShadowSoftnessFadeStart = ShadowFadeShape == CIRCLE ? SHADOW_SOFTNESS_FADE_START * circleCompensation : SHADOW_SOFTNESS_FADE_START;
 

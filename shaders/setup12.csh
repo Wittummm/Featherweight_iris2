@@ -1,1 +1,1 @@
-#include "/programs/setup/sky_hosek_wilkie_solar_radiance.csh"
+#include "/programs/setup/hosek_wilkie_solar_radiance.csh"

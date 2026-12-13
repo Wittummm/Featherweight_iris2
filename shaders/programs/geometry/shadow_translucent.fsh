@@ -13,7 +13,7 @@ layout(location = 0) out vec4 Color;
 void main() {
 	vec4 albedo = srgbToLinear(vec4(vertColor, 1.0) * texture(albedoAtlas, texCoord));
 	
-	Color.rgb = mix(vec3(1.0), albedo.rgb, albedo.a);
+	Color.rgb = lerp(vec3(1.0), albedo.rgb, albedo.a);
 }
 
 #else

@@ -20,3 +20,5 @@ Featherweight is currently licensed under ARR(All Rights Reserved). This may cha
 
 ## Acknowlegdments
 - @jakemichie97, jbritian(@joshtheb), Null(@null511), Balint(@balintcsala), belmu: For always helping me in the ShaderLABS discord
+### Attributions
+- (WIP) see "shaders/includes/func/color/scotopicVision.glsl"

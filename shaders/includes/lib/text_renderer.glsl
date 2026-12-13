@@ -1,3 +1,5 @@
+// Has some tweaks made by Featherweight
+// only allows base 10 numbers
 #if !defined UTILITY_TEXTRENDERING_INCLUDED
 #define UTILITY_TEXTRENDERING_INCLUDED
 
@@ -68,8 +70,9 @@ const uint _9     = 0x745e1130u;
 const uint _space = 0x0000000u;
 const uint _dot   = 0x000010u;
 const uint _minus = 0x0000e000u;
-const uint _comma = 0x00000220u;
-const uint _colon = 0x02000020u;
+const uint _comma = 0x00000440u;
+const uint _colon = 0x02000400u;
+const uint _semicolon = 0x02000440u;
 
 // Additional characters added by WoMspace <3
 const uint _under = 0x000007Cu;  // _
@@ -115,7 +118,7 @@ void beginText(ivec2 fragPos, ivec2 textPos) {
     text.fragPos     = fragPos;
     text.textPos     = textPos;
     text.charPos     = ivec2(0);
-    text.base        = 10;
+    text.base        = 10;  // Fixed at 10 do not change
     text.fpPrecision = 2;
     text.charPadding =  ivec2(0); // Paddings by SpacEagle17
     text.bgPadding   = ivec2(3);
@@ -131,13 +134,13 @@ void endText(inout vec3 fragColor) {
 
 void printChar(uint character) {
     // Calculate effective spacing that includes current padding settings
-    ivec2 effectiveSpaceSize = spaceSize + text.charPadding * 2;
+    ivec2 effectiveSpaceSize = spaceSize + text.charPadding * 2;    
     
     // Use this effective spacing for positioning
     ivec2 pos = text.fragPos - text.textPos - effectiveSpaceSize * text.charPos * ivec2(1, -1) + ivec2(0, effectiveSpaceSize.y);
 
     // Draw background (larger area with padding)
-    /*
+/*
     ivec2 bgPos = pos + text.bgPadding;
     if (clamp(bgPos, ivec2(0), effectiveSpaceSize + text.bgPadding * 2 - 1) == bgPos) {
         float bgAlpha = text.result.a;
@@ -152,7 +155,9 @@ void printChar(uint character) {
     
     if (clamp(charPos, ivec2(0), charSize - 1) == charPos) {
         uint index = uint(charWidth - charPos.x + charPos.y * charWidth + 1);
-        text.result = mix(text.result, text.fgCol, text.fgCol.a * float(character >> index & 1u));
+        if (float(character >> index & 1u) > 0) {
+        	text.result = text.fgCol;
+        }
     }
 
     // Advance to next character
@@ -161,23 +166,29 @@ void printChar(uint character) {
 
 #define printString(string) {                                               \
 	uint[] characters = uint[] string;                                     \
-	for (int i = 0; i < characters.length(); ++i) printChar(characters[i]); \
+	for (int i = 0; i < characters.length(); ++i) { printChar(characters[i]); }\
 }
 
-void printUnsignedInt(uint value, int len) {
-	const uint[36] digits = uint[](
-		_0, _1, _2, _3, _4, _5, _6, _7, _8, _9,
-		_a, _b, _c, _d, _e, _f, _g, _h, _i, _j,
-		_k, _l, _m, _n, _o, _p, _q, _r, _s, _t,
-		_u, _v, _w, _x, _y, _z
-	);
-
+void printUint(uint value, int len) {
 	// Advance to end of the number
 	text.charPos.x += len - 1;
 
+
 	// Write number backwards
 	for (int i = 0; i < len; ++i) {
-		printChar(digits[value % text.base]);
+		uint digit = value % text.base;
+		switch (digit) {
+			case 0u: printChar(_0); break;
+			case 1u: printChar(_1); break;
+			case 2u: printChar(_2); break;
+			case 3u: printChar(_3); break;
+			case 4u: printChar(_4); break;
+			case 5u: printChar(_5); break;
+			case 6u: printChar(_6); break;
+			case 7u: printChar(_7); break;
+			case 8u: printChar(_8); break;
+			default: printChar(_9); break;
+		}
 		value /= text.base;
 		text.charPos.x -= 2;
 	}
@@ -186,22 +197,21 @@ void printUnsignedInt(uint value, int len) {
 	text.charPos.x += len + 1;
 }
 
-void printUnsignedInt(uint value) {
+void printUint(uint value) {
 	float logValue = log(float(value)) + 1e-6;
 	float logBase  = log(float(text.base));
 
-	int len = int(ceil(logValue / logBase));
-	    len = max(len, 1);
+	int len = max(int(ceil(logValue / logBase)), 1);
 
-	printUnsignedInt(value, len);
+	printUint(value, len);
 }
 
 void printInt(int value) {
 	if (value < 0) printChar(_minus);
-	printUnsignedInt(uint(abs(value)));
+	printUint(uint(abs(value)));
 }
 
-void printFloat(float value) {
+void printFloat(float value, int decimalPoints) {
     if (value < 0.0) printChar(_minus);
 
     if (isnan(value)) {
@@ -209,16 +219,21 @@ void printFloat(float value) {
     } else if (isinf(value)) {
         printString((_i, _n, _f));
     } else {
-        float v = abs(value) * pow(float(text.base), float(text.fpPrecision));
-        float i, f = modf(floor(v + 0.5) / pow(float(text.base), float(text.fpPrecision)), i);
+        float v = abs(value) * pow(float(text.base), decimalPoints);
+        float i, f = modf(floor(v + 0.5) / pow(float(text.base), float(decimalPoints)), i);
 
         uint integralPart = uint(i);
-        uint fractionalPart = uint(f * pow(float(text.base), float(text.fpPrecision)) + 0.5);
+        uint fractionalPart = uint(f * pow(float(text.base), float(decimalPoints)) + 0.5);
 
-        printUnsignedInt(integralPart);
-        printChar(_dot);
-        printUnsignedInt(fractionalPart, text.fpPrecision);
+        printUint(integralPart);
+        if (decimalPoints > 0) {
+	        printChar(_dot);
+	        printUint(fractionalPart, decimalPoints);
+        }
     }
+}
+void printFloat(float value) {
+	printFloat(value, text.fpPrecision);
 }
 
 void printBool(bool value) {
@@ -229,26 +244,37 @@ void printBool(bool value) {
 	}
 }
 
-void printVec2(vec2 value) {
-	printFloat(value.x);
+void printVec2(vec2 value, int decimalPlaces) {
+	printFloat(value.x, decimalPlaces);
 	printString((_comma, _space));
-	printFloat(value.y);
+	printFloat(value.y, decimalPlaces);
+}
+void printVec2(vec2 value) {
+	printVec2(value, text.fpPrecision);
+}
+
+void printVec3(vec3 value, int decimalPlaces) {
+	printFloat(value.x, decimalPlaces);
+	printString((_comma, _space));
+	printFloat(value.y, decimalPlaces);
+	printString((_comma, _space));
+	printFloat(value.z, decimalPlaces);
 }
 void printVec3(vec3 value) {
-	printFloat(value.x);
+	printVec3(value, text.fpPrecision);
+}
+
+void printVec4(vec4 value, int decimalPlaces) {
+	printFloat(value.x, decimalPlaces);
 	printString((_comma, _space));
-	printFloat(value.y);
+	printFloat(value.y, decimalPlaces);
 	printString((_comma, _space));
-	printFloat(value.z);
+	printFloat(value.z, decimalPlaces);
+	printString((_comma, _space));
+	printFloat(value.w, decimalPlaces);
 }
 void printVec4(vec4 value) {
-	printFloat(value.x);
-	printString((_comma, _space));
-	printFloat(value.y);
-	printString((_comma, _space));
-	printFloat(value.z);
-	printString((_comma, _space));
-	printFloat(value.w);
+	printVec4(value, text.fpPrecision);
 }
 
 void printIvec2(ivec2 value) {
@@ -274,25 +300,25 @@ void printIvec4(ivec4 value) {
 }
 
 void printUvec2(uvec2 value) {
-	printUnsignedInt(value.x);
+	printUint(value.x);
 	printString((_comma, _space));
-	printUnsignedInt(value.y);
+	printUint(value.y);
 }
 void printUvec3(uvec3 value) {
-	printUnsignedInt(value.x);
+	printUint(value.x);
 	printString((_comma, _space));
-	printUnsignedInt(value.y);
+	printUint(value.y);
 	printString((_comma, _space));
-	printUnsignedInt(value.z);
+	printUint(value.z);
 }
 void printUvec4(uvec4 value) {
-	printUnsignedInt(value.x);
+	printUint(value.x);
 	printString((_comma, _space));
-	printUnsignedInt(value.y);
+	printUint(value.y);
 	printString((_comma, _space));
-	printUnsignedInt(value.z);
+	printUint(value.z);
 	printString((_comma, _space));
-	printUnsignedInt(value.w);
+	printUint(value.w);
 }
 
 void printLine() {
@@ -303,6 +329,10 @@ void printLine() {
 void printLine(int lineSize) {
 	text.charPos.x = 0;
 	text.charPos.y += lineSize;
+}
+
+void printTab() {
+	text.charPos.x += 2;
 }
 
 #endif // UTILITY_TEXTRENDERING_INCLUDED

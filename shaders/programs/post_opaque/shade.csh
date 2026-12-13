@@ -53,7 +53,7 @@ void main() {
 		shade(scene, material, posView, lightLevel, radianceOut);
 		
 		// Fogging
-		applyFog(scene, dist, calcFogColor(dirWorld, dist), dirWorld);
+		applyFog(scene, dist, calcFogColor(dirWorld, dist), dirWorld, lightLevel.y);
     } else {
     	// Horizon check
 		if (dirWorld.y > fakeCurvature) { // Render Sky and Sun
@@ -62,7 +62,7 @@ void main() {
 		    applyMoon(scene, dirWorld);
 		} else { // Render Fog, dont fog sky as already included
 			dist = getGroundDistance(cameraPosition, dirWorld, seaLevel); // Assume flat ground as earth curvature is so big its barely noticeable
-			scene.rgb = lightRadiance * groundAlbedo * max(dot(vec3(0,1,0), sunDirectionWorld), 0); 
+			scene.rgb = lightIrradiance * groundAlbedo * max(dot(vec3(0,1,0), lightDirectionWorld), 0);
 			
 			applyFog(scene, dist, calcFogColor(dirWorld, dist), dirWorld);
 		}

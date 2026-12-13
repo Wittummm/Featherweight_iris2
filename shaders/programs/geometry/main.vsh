@@ -3,7 +3,7 @@
 
 in vec4 at_tangent;
 
-out vec2 lightLevel;
+out vec2 lightCoord;
 out vec3 vertPosition;
 #ifdef PROGRAM_GEOMETRY_BASIC
 flat out vec3 vertColor;
@@ -18,13 +18,13 @@ flat out vec3 vertNormal;
 out vec2 texCoord;
 
 void main() {
-	vec3 posView = mul(vaPosition, modelViewMatrix).xyz;
-	vec4 posClip = mul(vec4(posView, 1), projectionMatrix);
+	vec3 posView = mul(modelViewMatrix, vaPosition).xyz;
+	vec4 posClip = mul(projectionMatrix, vec4(posView, 1));
 	//////////
 	#if !(defined PROGRAM_GEOMETRY_SKY_BASIC || defined PROGRAM_GEOMETRY_SKY_TEXTURED)
-	lightLevel = vaLightLevel;
+	lightCoord = vaLightLevel;
 	#endif
-	lightLevel.y *= vaColor.a; // Apply AO to indirect lighting(the sky light)
+	lightCoord.y *= remap(0, 1, 1.0 - VanillaAOStrength, 1, vaColor.a); // Apply AO to indirect lighting(the sky light)
 	
 	texCoord = vaUV;
 	vertPosition = posView.xyz;

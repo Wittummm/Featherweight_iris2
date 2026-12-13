@@ -3,7 +3,7 @@
 #ifndef readWriteScene_glsl
 #define readWriteScene_glsl
 
-#define COMPRESSION_FACTOR 1 // INTERNAL, dont edit. Get range of 65000 * x
+#define COMPRESSION_FACTOR (3 * LuminanceScale) // INTERNAL, dont edit. Get range of 65000 * x
 
 vec3 readScene(vec3 compressed) {
     return compressed * COMPRESSION_FACTOR;

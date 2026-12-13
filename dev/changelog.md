@@ -51,3 +51,17 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 		- Histogram with optional trimming
 		- Center weighing(optional)
 		- Non full res histogram sampling(skip pixels, no mips/downsample)
+- 0.3.1.0, 2027/12/3-2027/12/13, Adding desaturation and Purkinje effect when dark, day/night transition, sbdt tonemap, fixed sky coefficients, better fog
+	- Optimized text rendering a bit, removed base support
+	- Vanilla Ambient Occlusion strength
+	- Moved to slang_to_glsl file for cleaner structure
+	- Moon code is left as ai, as i cannot find source, should eventually humanize it
+	- Made day/night transition smooth(there was no transition before)
+	- Polished agx a bit
+	- Added SBDT tonemap, removed aces, hejl.
+	- Fixed swapped coefficients in Hosek-Wiklie Sky, for some reason 7th and 8th index is swapped.
+	- Fixed being overly foggy in dark places by applying lighting.
+	- Polished up Fog
+		- Added lighting to it(with minimal artifacts)
+		- More grounded fog color(less arbitrary) but still looks nice
+		- Made baseFogColor a more realistic range/color

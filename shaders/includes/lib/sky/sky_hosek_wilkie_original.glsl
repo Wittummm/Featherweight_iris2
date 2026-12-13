@@ -145,7 +145,7 @@ vec3 calcSky(int albedo, int turbidity, float cosTheta, float cosGamma, float t)
 	vec3 color = hosekWilkieSky(albedo, turbidity, clampedCosTheta, cosGamma, t)
 	
 	vec3 groundAlbedo = vec3(0); // TODONOWBUTLATER: make this change according to biome or sum
-	return mix(color, groundAlbedo, max(-cosTheta, 0));
+	return lerp(color, groundAlbedo, max(-cosTheta, 0));
 }
 
 vec3 calcSky(int albedo, int turbidity, vec3 sunDir, vec3 viewDir) {

@@ -2,6 +2,7 @@
 #define pipeline_defines_glsl
 
 #include "/includes/shared/buffers/ssbo_main.glsl"
+#include "/includes/shared/internal/slang_to_glsl.glsl"
 
 // Specific to Featherweight
 /*
@@ -48,7 +49,9 @@ uniform float oneOverRenderDistance2;
 
 uniform float nearPlane;
 uniform float farPlane;
-uniform vec2 fov; 
+uniform vec2 fov;
+
+uniform float smoothFrameTime;
 
 uniform vec3 vanillaFogColor;
 uniform float vanillaFogStart;
@@ -57,8 +60,6 @@ uniform vec3 vanillaSkyColor;
 
 uniform float cameraAltitude;
 uniform vec2 cameraLightLevel;
-uniform float smoothMood;
-uniform float smoothSkyLight;
 /// Custom uniforms
 uniform bool IsFirstFrame;
 //// Changes
@@ -67,10 +68,14 @@ uniform bool SunZenithChanged;
 uniform bool SunParamsChanged;
 uniform bool MoonParamsChanged;
 
-uniform bool isNight;
 uniform float normalizedSunElevation;
-uniform float previousElevationIndex;
-uniform float elevationX;
+uniform float previousSunElevationIndex;
+uniform float sunElevationX;
+
+uniform float normalizedMoonElevation;
+uniform float previousMoonElevationIndex;
+uniform float moonElevationX;
+
 uniform vec3 groundAlbedo;
 uniform vec3 FogExtinction;
 uniform float SkyTurbidityTerm;
@@ -79,7 +84,6 @@ uniform float fakeCurvature;
 uniform float SunBrightnessMult;
 uniform float sunRadiusRadians;
 uniform float sinSunRadiusRadians;
-uniform float atmosphereCompensation;
 uniform float cosSunRadiusRadians;
 
 uniform float moonIllumination;
@@ -88,13 +92,14 @@ uniform float moonRadiusRadians;
 uniform float sinMoonRadiusRadians;
 uniform float cosMoonRadiusRadians;
 
-uniform float moonToSunIrradianceRatio;
+uniform float moonToSunRadianceRatio;
 
 uniform float minLogLuminance;
 uniform float logLuminanceRange;
 uniform float oneOverLogLuminanceRange;
 
 uniform float ExposureCompensationExp2;
+uniform float LuminanceScale;
 
 // Custom behavior
 #ifdef CUTOUT
@@ -103,37 +108,17 @@ uniform float ExposureCompensationExp2;
     #define discardCutout(color)
 #endif
 
-// Slang Compat(convert slang syntax to glsl)
-mat4 mul(mat4 a, mat4 b) {
-    return a * b;
-}
-// Slang: mul(v, m) -> GLSL: m * v
-vec4 mul(vec4 v, mat4 m) {
-    return m * v; 
-}
-// Slang: mul(m, v) -> GLSL: v * m
-vec4 mul(mat4 m, vec4 v) {
-    return v * m; 
-}
-vec3 mul(vec3 v, mat3 m) {
-    return m * v;
-}
-
-vec3 mul(mat3 m, vec3 v) {
-    return v * m;
-}
-
-mat3 mul(mat3 a, mat3 b) {
-    return a * b;
-}
-
 /// Helper functions
-float unmix(float min, float max, float value) {
+float unlerp(float min, float max, float value) {
     return (value - min) / (min - max);
 }
 
 float remap(float inMin, float inMax, float outMin, float outMax, float value) {
-    return mix(outMin, outMax, (value - inMin) / (inMax - inMin));
+    return lerp(outMin, outMax, (value - inMin) / (inMax - inMin));
+}
+
+float log10(float x) {
+    return log2(x) / log2(10.0);
 }
 // Variables
 #define sceneTex colortex0
@@ -173,7 +158,6 @@ Note that these dont follow Iris core profile 1:1, but a custom one by Featherwe
 #define vaUV gl_MultiTexCoord0.xy // vec2 fix rhis
 // no vaUV1 for now cuz its behavior is bad in both core and compat(its a fake uniform)
 
-//#define vaLightLevel mul(gl_MultiTexCoord1, gl_TextureMatrix[1]).xy 
 #define vaLightLevel gl_MultiTexCoord1.xy/240.0 // Divide by 240 cuz we want 0 as minimum instead of 1/32 or whatever
 
 #include "/includes/shared/math_const.glsl"

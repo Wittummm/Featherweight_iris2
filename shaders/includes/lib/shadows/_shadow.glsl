@@ -8,13 +8,13 @@
 #include "/includes/lib/space_conversion.glsl"
 
 vec4 cameraToShadowClip(vec3 posCamera) {
-	vec3 shadowView = mul(vec4(posCamera, 1), shadowModelView).xyz;
-	return mul(vec4(shadowView, 1.0), shadowProjection);
+	vec3 shadowView = mul(shadowModelView, vec4(posCamera, 1)).xyz;
+	return mul(shadowProjection, vec4(shadowView, 1.0));
 }
 
 vec3 cameraToShadowClipDir(vec3 dir) {
-	vec3 normalsShadowView = mul(viewToWorldDir(dir), mat3(shadowModelView));
-	return mul(normalsShadowView, mat3(shadowProjection));
+	vec3 normalsShadowView = mul(mat3(shadowModelView), viewToWorldDir(dir));
+	return mul(mat3(shadowProjection), normalsShadowView);
 }
 
 vec3 shadowClipToShadowScreen(vec4 posShadowClip) {
@@ -59,7 +59,7 @@ vec3 calcVisibility(vec3 coord, int cascade) {
 			// Below is lowkey magic but it works, visualize the values and youll see. I also dont understand why it works but it does 2026/11/12
 			vec3 transmittedShadow = transmitted*opaqueVisibility;
 
-			return mix(transmittedShadow, vec3(1), visibility);
+			return lerp(transmittedShadow, vec3(1), visibility);
 		}
 		
 		return vec3(visibility);
@@ -74,7 +74,7 @@ vec3 calcVisibility(vec4 posShadowClip, int cascade) {
 vec4 transformShadowPos(vec4 shadowClipPos, vec3 normalsShadowClip, float NdotL) {
 	float distortFac = getDistortShadowBias(shadowClipPos.xyz);
 
-	float biasMult = max(distortFac, shadowBiasDistortFacMin * mix(1, 0.5, NdotL) )*ShadowDistortBias*9.0;
+	float biasMult = max(distortFac, shadowBiasDistortFacMin * lerp(1, 0.5, NdotL) )*ShadowDistortBias*9.0;
 	vec3 bias = 20*biasMult*normalsShadowClip;
 	shadowClipPos.xyz += (bias * ShadowBias * zSkew) * (1.0/shadowMapResolution) * max(shadowDistance/60.0, 0.5); // Bias should correlate to resolution and distance
 	shadowClipPos.xyz = distortShadow(shadowClipPos.xyz);

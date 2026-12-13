@@ -34,6 +34,7 @@ uniform ivec2 eyeBrightnessSmooth;
 uniform float playerMood;
 uniform float mood;
 uniform float currentPlayerArmor;
+uniform bool hideGUI;
 
 // World, Weather, Environment
 uniform int moonPhase;

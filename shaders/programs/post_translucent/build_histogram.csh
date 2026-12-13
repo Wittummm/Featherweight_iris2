@@ -38,7 +38,7 @@ void main() {
 	// Add pixel’s luminance to bin
 	ivec2 pixelPos = ivec2(gl_GlobalInvocationID.xy/workGroupsRender);
 	if (all(lessThan(pixelPos, ivec2(screenSize)))) {
-		vec3 color = loadSceneTex(pixelPos).rgb;
+		vec3 color = readScene(loadSceneTex(pixelPos)).rgb;
 		uint binIndex = colorToBinIndex(color, minLogLuminance, oneOverLogLuminanceRange);
 		
 		float weight = calcCameraWeighing(vec2(pixelPos)*oneOverScreenSize);

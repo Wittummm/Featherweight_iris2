@@ -1,6 +1,11 @@
 Featherweight is written in the (fake) core profile, final code is actually compatiblity. The shader has a patcher that patches core to compat.
 This shader is meant to be lightweight, as in the name. So every texture sample, memory acess, frame buffer format/size is carefully considered.
 
+### Units
+Sun & Sky = cd/m2
+Ground/Objects = lm/m2
+Eye = nits = cd/m2
+
 ### Resources
 #### FBOs
 - `scene` R11 G11 B10
@@ -43,6 +48,8 @@ settings
   - `ACKNOWLEDGEMENT: someName (someLink)` More important/significant than CREDIT
   - `ACKNOWLEDGED: someName (someLink)` same as `ACKNOWLEDGEMENT` but is acknowledge in front page
   - `SOURCE:` or `SOURCES:` refers to original source code
+  - `ATTRIBUTE:` or `ATTRIBUTED:` means it requires legal attribution somewhere distinct
+  - `LICENSE_REQUIRE_ACTION:` means i need to do something about the license
 - `POINT` a weak "NOTICE"
 - `TODO` to do
 - `TODOMAYBE` maybe do

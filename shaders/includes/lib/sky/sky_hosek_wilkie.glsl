@@ -46,8 +46,8 @@ vec3 distribution(float cosTheta, float cosGamma, vec3 coefficients[9]) {
 	vec3 E = coefficients[4];
 	vec3 F = coefficients[5];
 	vec3 G = coefficients[6];
-	vec3 H = coefficients[7];
-	vec3 I = coefficients[8];
+	vec3 H = coefficients[8]; // Is swapped for some reason, see: https://www.shadertoy.com/view/wslfD7
+	vec3 I = coefficients[7];
 	
 	float cosGamma2 = cosGamma*cosGamma;
 	vec3 invSqrtDenom = inversesqrt((H*H - 2.0*cosGamma*H) + 1.0);
@@ -66,18 +66,17 @@ vec3 radiance(float cosTheta, float cosGamma) {
 
 // Average Radiance
 // [1] (section 5.5, equation 10) Lmx
-vec3 averageRadiance(float t) {
-	return evaluateQuinticBezier(averageRadianceControls, t);
+vec3 averageRadiance(float t, vec3 controls[6]) {
+	return evaluateQuinticBezier(controls, t);
 }
 
 // output Radiance
 vec3 hosekWilkieSky(float cosTheta, float cosGamma) {
-	return radiance(cosTheta, cosGamma) * skyAverageRadiance * atmosphereCompensation;
+	return radiance(cosTheta, cosGamma) * skyAverageRadiance * lightCompensation;
 }
 
 vec3 calcSky(float cosTheta, float cosGamma) {
 	return hosekWilkieSky(max(remap(fakeCurvature, 1, 0, 1, cosTheta), 0), cosGamma);
-	//return hosekWilkieSky(max(cosTheta, 0), cosGamma); 
 }
 
 vec3 calcSky(float viewDirY) {

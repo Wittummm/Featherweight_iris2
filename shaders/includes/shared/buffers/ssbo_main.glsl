@@ -8,14 +8,14 @@ layout(std430, binding = 0) buffer mainSSBO {
 	vec3 lunarIrradiance;
 	vec3 solarRadiance;
 	vec3 lunarRadiance;
+	vec3 lightIrradiance;
 	
 	vec3 skyAverageRadiance;
-	vec3 averageRadianceControls[6]; 
 	vec3 radianceCoefficients[9];
 
-	vec3 fogColor;
+	vec3 baseFogColor;
+	float lightCompensation; 
+	
 };
-
-#define lightRadiance (isNight ? lunarIrradiance : solarIrradiance)
 
 #endif

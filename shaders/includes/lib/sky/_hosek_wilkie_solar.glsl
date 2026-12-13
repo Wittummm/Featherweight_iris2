@@ -43,7 +43,7 @@ vec3 directSolarRadiance(int turbidity, uint elevationIndex, float originalX) {
 }
 */
 
-// Hardcoded unrolled 3rd order polynomial eval
+// Hardcoded unrolled 4th order polynomial eval
 vec3 directSolarRadiance(int turbidity, int elevationIndex, float x) {
 	ivec2 index = ivec2(elevationIndex, turbidity);
 	vec3 c0 = texelFetch(hosekWilkieSolarRadianceLUTTex, ivec3(0, index), 0).rgb;
@@ -68,7 +68,7 @@ vec3 directSolarRadiance(int turbidity, float elevation) {
 
 /* Unused as effect is very negligeble, even when solar disk is giant
 // Limb Darkening
-#include "/programs/setup/sky_hosek_wilkie_solar_radiance.header"
+//#include "/programs/setup/sky_hosek_wilkie_solar_radiance.header"
 
 vec3 limbDarkening(float cosGamma, float sinSunRadius2) {
 	float sinGamma2 = 1.0 - cosGamma * cosGamma;

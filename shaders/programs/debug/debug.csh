@@ -14,10 +14,6 @@ layout (local_size_x = 8, local_size_y = 8) in;
 layout(SCENE_FORMAT) uniform image2D sceneImg;
 layout (GBUFFER_FORMAT) uniform uimage2D gbufferImg;
 
-float exp2EV100FromCamera(float aperture, float shutterSpeed, float sensitivity) {
-    return (aperture * aperture)/shutterSpeed * 100.0/sensitivity;
-}
-
 ivec2 moveTo(int position, ivec2 coord) {
     if ((_ScreenMode == SLICE) && position >= 0) {
         return coord;
@@ -65,23 +61,6 @@ vec2 scale(vec2 coord) {
     return coord/max(_DebugUIScale, 0.001);
 }
 
-void newStat(vec4 uiCoord, inout int lineCounter) {
-    beginText(ivec2(uiCoord.xy), ivec2(uiCoord.zw));
-    printLine(lineCounter*2);
-    lineCounter++;
-}
-
-void endColorStat(vec3 displayCol, inout vec4 color) {
-    printString((_colon,_block,_space));
-    color.rgb = mix(color.rgb, mix(text.result.rgb, displayCol.rgb, round(text.result.a)), text.result.a);
-}
-
-void endColorStat(vec4 displayCol, inout vec4 color) {
-    printString((_colon,_block,_space));
-    printFloat(displayCol.a); printString((_x));
-    color.rgb = mix(color.rgb, mix(text.result.rgb, displayCol.rgb, round(text.result.a)), text.result.a);
-}
-
 Material mat(ivec2 t, vec4 color) {
 	vec4 gbuffer0 = gbuffer0Default; vec4 gbuffer1 = gbuffer1Default; 
     loadGBufferTex(t, gbuffer0, gbuffer1);  
@@ -111,12 +90,12 @@ void main() {
     }
 
     if (_ShowShadowCascades) {
-    	 vec3 shadowView = mul(vec4(posPlayer, 1), gbufferModelView).xyz;
+    	 vec3 shadowView = mul(gbufferModelView, vec4(posPlayer, 1)).xyz;
         int currentCascade = getCascade(shadowView);
         if (currentCascade != -1) {
             float display = float(currentCascade)/ShadowCascadeCount;
 
-            color.rgb = mix(color.rgb, vec3(1-display), 0.1);
+            color.rgb = lerp(color.rgb, vec3(1-display), 0.1);
         }
     }
 
@@ -199,69 +178,51 @@ void main() {
     }
 
     // Visualize Settings //
-    //TODOREMOVE: causes shit ton of lag, so bye bye, will probably be redone from scratch, kept for reference
-    
-    vec4 uiCoord = vec4(scale(coord), scale(ivec2(100, screenSize.y - 10)));
-    int line = 0;
-    
-    if (_DebugStats) {
-    	
-    	
-    	float minExp2EV100 = exp2EV100FromCamera(1.2, 1/32.0, 3200); // Higher = Darker
-float maxExp2EV100 = exp2EV100FromCamera(11, 1/90.0, 1); // Lower = Brighter
-		const float sensorSensitivity = 100;
-    const float lightMeterCalibration = 12.5;
-    const float vignetteAttenuation = 0.65;
-    float exp2ev100 = (sceneLuminance*sensorSensitivity/lightMeterCalibration);
+    float maskX = aspectRatio < 1.0 ? 1 : 0.5;
+	if (_DebugStats && fragCoord.x < maskX && fragCoord.y > 0.5) {
+		beginText( scale(coord), scale(ivec2(50, screenSize.y - 50)) );
+		
+		if (_PrintFrameTime) {
+			printFloat(smoothFrameTime*1000, 1); printString((_space, _m, _s)); printLine();
+		}
+		
+		if (_PrintNearFar) {
+			printString((_N,_e,_a,_r,_minus,_F,_a,_r,_colon));
+	       printFloat(nearPlane); printString((_minus)); printFloat(farPlane, 0); printLine();
+		}
+		
+		if (_PrintShadow) {
+			printString((_S,_h,_a,_d,_o,_w, _colon));
+			if (ShadowsEnabled) {
+				printUint(uint(shadowMapResolution)); printString((_p, _comma));
+				printFloat(shadowDistance, 0); printString((_m));
+			} else {
+				printString((_O, _f, _f));
+			}
+			printLine();
+		}
+		
+		if (_PrintVision) {
+			printString((_L, _u, _m, _colon));
+			printFloat(sceneLuminance, 4); printLine();
+			printString((_E, _V, _colon));
+			printFloat(exposure, 4); printString((_x)); printLine();
+		}
 
+		if (_PrintSunMoon != None) {
+			printString((_S, _u, _n, _space, _M, _o, _o, _n, _colon)); printLine(); printTab();
+			if (_PrintSunMoon == Luminance) {
+				printVec3(solarRadiance, 0); printLine(); printTab();
+				printVec3(lunarRadiance, 0); printLine();
+			} else if (_PrintSunMoon == Illuminance) {
+				printVec3(lightIrradiance, 4); printLine(); printTab();
+				printVec3(solarIrradiance, 0); printLine(); printTab();
+				printVec3(lunarIrradiance, 4); printLine();
+			}
+			//printFloat(lightCompensation, lightCompensation > 0.01 ? 2:8); printLine();
+		}
 
-        newStat(uiCoord, line);
-        printFloat(log2(minExp2EV100)); printLine();
-        printFloat(log2(maxExp2EV100)); printLine();
-        printFloat(log2(exp2ev100)); printLine();
-        printFloat(log2(sceneLuminance)); printLine();
-        endText(color.rgb);
-        
-     
-    	
-    	/*
-        newStat(uiCoord, line);
-        printVec3(solarIrradiance); printLine();
-        printVec3(lunarIrradiance*1000); printLine();
-        endText(color.rgb);
-        */
-        
-        /*
-    	newStat(uiCoord, line);
-    	printString((_U,_p,_d,_a,_t,_e,_space,_S,_k,_y,_colon));
-        printBool(sunAngleChanged || skyTurbidityTermChanged || skyAlbedoTermChanged);
-        endText(color.rgb);
-    	
-        newStat(uiCoord, line);
-        printFloat(frameTime*1000); printString((_space, _m, _s));
-        endText(color.rgb);
-
-        newStat(uiCoord, line);
-        printString((_N,_e,_a,_r,_minus,_F,_a,_r,_colon));
-        printString((_opsqr));
-        printFloat(nearPlane);
-        printString((_comma));
-        printFloat(farPlane);
-        printString((_clsqr));
-        endText(color.rgb);
-
-        if (ShadowsEnabled) {
-            newStat(uiCoord, line);
-            printString((_S,_h,_a,_d,_o,_w,_space,_r,_e,_s,_colon,_opsqr));
-            printIvec2(textureSize(shadowMap, 0).xy);
-            printString((_clsqr,_x));
-            printInt(ShadowCascadeCount);
-            endText(color.rgb);
-        }
-        //newStat(uiCoord, line);
-        //printString((_S,_h,_a,_d,_o,_w,_s,_colon,_O,_f,_f));
-        //endText(color.rgb);
-       */
+       endText(color.rgb);
     }
 
     if (all(lessThanEqual(color, vec4(-1)))) {
@@ -271,5 +232,5 @@ float maxExp2EV100 = exp2EV100FromCamera(11, 1/90.0, 1); // Lower = Brighter
         color.a = 1;
     } 
 
-    if (color.a > 0) imageStore(sceneImg, coord, writeScene(linearToSRGB(color)));
+    if (color.a > 0) imageStore(sceneImg, coord, linearToSRGB(color));
 }

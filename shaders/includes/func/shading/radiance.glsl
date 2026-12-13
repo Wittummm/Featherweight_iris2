@@ -21,8 +21,8 @@ L - surface to light
 */
 
 //TODONOWBUTLATER: these are temp: they should be vec4 with alpha storing lux value and should get resolved on prepare to multiply rgb*a
-vec3 LocalLightColor = 0.2*srgbToLinear(vec3(219, 172, 101)/255);
-float EmissionStrength = 0.05;
+vec3 LocalLightColor = LuminanceScale * 30 * srgbToLinear(vec3(219, 172, 101)/255.0);
+float EmissionStrength = LuminanceScale * 10;
 
 struct RadianceOutput {
 	vec3 visibility;
@@ -83,10 +83,10 @@ vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel, out 
 	vec3 light = NdotL > 0.002 ? gatherLightSamples(viewToCamera(posView), normals) : vec3(0);
 	//
 
-	vec3 reflectedRadiance = directBRDF*NdotL*lightRadiance*light; // PBR realistic
+	vec3 reflectedRadiance = directBRDF*NdotL*lightIrradiance*light; // PBR realistic
 	vec3 emittedRadiance = emission*EmissionStrength*albedo; // PBR realistic
 
-	vec3 indirectDiffuse = (1-metallic) * (localLight*LocalLightColor + skyLight*fogColor)*albedo; // PBR unrealistic
+	vec3 indirectDiffuse = (1-metallic) * ((1-emission)*localLight*LocalLightColor + skyLight*baseFogColor)*albedo; // PBR unrealistic
 
 	outData.visibility = light;
 	outData.NdotL = NdotL;
