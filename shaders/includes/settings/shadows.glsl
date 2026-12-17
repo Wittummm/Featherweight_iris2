@@ -4,10 +4,10 @@
 #include "/includes/func/pixelize.glsl"
 
 /// Soft Shadows
-#define ShadowSamples 0.25 // [0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1] Arbitrary constant(Advanced, dont change unless required)
-int shadowSamples = int(ShadowSamples*1000000);
-#define ShadowSamplesQuality 0.6 // [0 0.025 0.05 0.075 0.1 0.125 0.15 0.175 0.2 0.225 0.25 0.275 0.3 0.325 0.35 0.375 0.4 0.425 0.45 0.475 0.5 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7 0.725 0.75 0.775 0.8 0.825 0.85 0.875 0.9 0.925 0.95 0.975 1]
-#define ShadowSoftness 0.25 // [0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1] In block units
+#define ShadowSamples 4 // [1 2 3 4 5 6 7 8 9 10 11 12 14 16 18 20 22 24 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 68 72 76 80 84 88 92 96 100 104 108 112 116 120 124 128 128 136 144 152 160 168 176 184 192 200 208 216 224 232 240 248 256]
+int shadowSamples = ShadowSamples;
+
+#define ShadowSoftness 0.1 // [0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1] In block units
 
 #define ShadowSoftnessFadeStrength 4 // [0 0.05 0.15 0.3 1.5 3 4 5]
 #define SHADOW_SOFTNESS_FADE_START 0.13 // [0.08 0.13 0.17 0.2 0.25 0.3 0.4 0.5 0.6 0.7 0.8]

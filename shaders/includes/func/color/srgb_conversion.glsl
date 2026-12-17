@@ -4,10 +4,12 @@
 #define srgb_conversion_glsl
 
 vec3 linearToSRGB(vec3 linear) {
-    return max(1.055 * pow(linear, vec3(0.416666667)) - 0.055, 0);
+	return pow(linear, vec3(1.0/2.25));
+    //return max(1.055 * pow(linear, vec3(0.416666667)) - 0.055, 0);
 }
 vec3 srgbToLinear(vec3 srgb) {
-    return srgb * (srgb * (srgb * 0.305306011 + 0.682171111) + 0.012522878);    
+	return srgb*srgb*sqrt(sqrt(srgb));
+    //return srgb * (srgb * (srgb * 0.305306011 + 0.682171111) + 0.012522878);    
 }
 
 vec4 linearToSRGB(vec4 linear) {

@@ -1,20 +1,15 @@
 Todo:
-- change goldendisksample to this https://share.gemini.google/OV3holqj0A6B optimize away sin cos
-    - pcf samples drift as you keep adding to clip and not original clip, fix this later
-- (issue) Fix cave light leaks from shadowmapping
-	- Via (slop scale) biasing in vertex shadowmap, more perpendicular more pulling, more parallel less pulling(cuz itll cause more acne)
-- try to make unshadowed skylight match shadows(by remapping)
-	- match skylighting to vanilla
-- optimize vertex to fragment stage varyings 
-	- see https://www.icloud.com/notes/022S_92Ozu7vR7P-btVEaX2VQ
-
-- add sun/moon reflections
 - add sky lighting instead of just from lightmap, maybe use spherical harmonics pre compute
+- add sun/moon reflections
 
 - add back sunrays
 
 - add simple dithering post process option to mitigate banding
 	- Fullscreen, Lightmap only, Lightmap + Sky
+- Rework gbuffers data
+	- Make Off, Reduced, Full PBR work
+	- see notes, 48 bit gbuffer instead of 64
+
 - Implement fullscreen final pass **TAA**, mainly to learn filtering. so i can use it in the future on noise prone features.
 	- Investigate and study TAA shaders to see how they work. 
 
@@ -29,6 +24,8 @@ Todo:
 	- optimized searching
 
 todo improve:
+- biome dependant fog
+	- Change visibility distance, fog tint, etc based on biome color
 - More (Auto) Exposure control
 	- Manual Exposure mode
 - exponential height fog
@@ -38,6 +35,7 @@ todo improve:
 	- add PCF colored lighting which does a single/fewer color tap, where full does tap per pcf sample
 - Implement hillaire sky & atmosphere
 - (After real bloom pass) add "fake" bloom to sun and moon when real bloom is off
+- Currently forward rendered objects dont sctually need to write to gbuffers as it isnt used, ao can remove to improve performance
 
 
 todo after all port:
@@ -49,6 +47,10 @@ todo after all port:
 - (Cascaded) Light propagation volumes
 
 issues:
+- ISSUE: ridhe, Vanilla AO is baked into skylight. Side effects: Has AO even if directly lit. But to fix thos we would need to add 8 bit channel to gbuffers, plus another float from vert to frag stage, so for now we just accept this as it is.
 - white horse spots glow for some reason
 - shadow light leaks in caves and stuff
 - hosek wiklie sun radiance can be negative near sunset, currently we clamp as a bandaid solution so maybe find the bug or fix it better
+
+Notes:
+- You dont need porosity data in deferred as youd just modify obr and albedo data in gbuffers

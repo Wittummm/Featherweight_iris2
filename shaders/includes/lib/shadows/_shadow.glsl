@@ -22,16 +22,9 @@ vec3 shadowClipToShadowScreen(vec4 posShadowClip) {
 	return shadowNdc*0.5 + 0.5;
 }
 ////
-uint getSampleCount(float radius2, float quality, float maxSamples) { // max samples at 1/16 radius
-	if (ShadowFilter != PCF) return 1;
-	return uint(max(PI * radius2 * quality * maxSamples, 1));
-}
-uint getSampleCount(float radius2) {
-	return getSampleCount(radius2, ShadowSamplesQuality, shadowSamples * pow(shadowDistance/48.0, 2));
-}
 float shadowRadius = ShadowSoftness/(shadowDistance*2); // Meters/ShadowRange = Radius in Texels(how many pixel radius it is)
 float shadowRadius2 = shadowRadius*shadowRadius;
-uint shadowSampleCount = getSampleCount(shadowRadius2);
+int shadowSampleCount = ShadowFilter == PCF ? shadowSamples : 1;
 ////
 float sampleLight(vec3 coord, int cascade) {
 	return ShadowFilter == Nearest ?
@@ -82,7 +75,7 @@ vec4 transformShadowPos(vec4 shadowClipPos, vec3 normalsShadowClip, float NdotL)
 	return shadowClipPos;
 }
 
-vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, uint sampleCount) {
+vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, int sampleCount) {
 	if (ShadowsEnabled == Off) return vec3(1.0);
 
 	float strengthFade; float softnessFade;
@@ -97,15 +90,18 @@ vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, uint samp
 	float NdotL = max(dot(normalsView, lightDirection), 0);
 	vec3 normalsShadowClip = cameraToShadowClipDir(normalsView);
 
+	vec2 offsetDir = vec2(1, 0);
 	for (int i = 0; i < sampleCount; ++i) {
+		vec4 samplePosClip = posShadowClip;
 		if (ShadowFilter == PCF) {
-			vec2 offset = goldenDiskSample(i, oneOverSampleCount);
-			posShadowClip.xy += offset * shadowRadius * posShadowClip.w * softnessFade;
+			vec2 offset = offsetDir * goldenDiskRadius(float(i), oneOverSampleCount);
+			samplePosClip.xy += offset * shadowRadius * posShadowClip.w * softnessFade;
+			offsetDir = nextGoldenDiskDirection(offsetDir);
 		}
 		
-		vec3 posShadowScreen = shadowClipToShadowScreen(transformShadowPos(posShadowClip, normalsShadowClip, NdotL)); 
+		vec3 samplePosScreen = shadowClipToShadowScreen(transformShadowPos(samplePosClip, normalsShadowClip, NdotL)); 
 		
-		vec3 visibility = calcVisibility(posShadowScreen, cascade); 
+		vec3 visibility = calcVisibility(samplePosScreen, cascade); 
 		total += visibility;
 	}
 
@@ -116,14 +112,11 @@ vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade, uint samp
 
 	return 1-total; // Convert back to light, as is easier for external to work with
 }
-vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int cascade) {
-	return gatherLightSamples(posCamera, normalsView, cascade, shadowSampleCount); 
-}
 
 int getCascade(vec3 posCamera) {
     return 0; // In Iris we dont have cascades, thus we only have 1 cascade
 }
-vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, uint sampleCount) {
+vec3 gatherLightSamples(vec3 posCamera, vec3 normalsView, int sampleCount) {
 	int cascade = getCascade(posCamera);
 	if (cascade < 0) return vec3(0.0);
 	

@@ -1,37 +1,42 @@
 #include "/includes/shared/version.glsl"
+
 #include "/includes/settings/pbr.glsl"
+#include "/includes/func/encodeDecodeNormals.glsl"
 
 in vec4 at_tangent;
 
+out vec2 texCoord;
 out vec2 lightCoord;
-out vec3 vertPosition;
+
 #ifdef PROGRAM_GEOMETRY_BASIC
 flat out vec3 vertColor;
 #else
 out vec3 vertColor;
 #endif
-flat out vec3 vertNormal;
-#ifdef PBR_ENABLED
-	flat out vec4 tangent;
-#endif
+out float ao;
 
-out vec2 texCoord;
+flat out vec2 vertNormal;
+#ifdef PBR_ENABLED
+flat out vec4 tangent;
+#endif
 
 void main() {
 	vec3 posView = mul(modelViewMatrix, vaPosition).xyz;
 	vec4 posClip = mul(projectionMatrix, vec4(posView, 1));
+	gl_Position = posClip;
 	//////////
 	#if !(defined PROGRAM_GEOMETRY_SKY_BASIC || defined PROGRAM_GEOMETRY_SKY_TEXTURED)
 	lightCoord = vaLightLevel;
+	ao = vaColor.a;
 	#endif
-	lightCoord.y *= remap(0, 1, 1.0 - VanillaAOStrength, 1, vaColor.a); // Apply AO to indirect lighting(the sky light)
 	
 	texCoord = vaUV;
-	vertPosition = posView.xyz;
-	gl_Position = posClip;
-	vertNormal = vaNormal;
-	#ifdef PBR_ENABLED
-		tangent = at_tangent;
-	#endif
 	vertColor = vaColor.rgb;
+	
+	mat3 t = mul(normalMatrix, mat3(gbufferModelViewInverse));
+	vertNormal = encodeNormals(mul(t, vaNormal));
+	#ifdef PBR_ENABLED
+		tangent.xyz = normalize(mul(t, at_tangent.xyz));
+		tangent.w = at_tangent.w;
+	#endif
 }

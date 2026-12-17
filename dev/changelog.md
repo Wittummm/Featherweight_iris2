@@ -65,3 +65,10 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 		- Added lighting to it(with minimal artifacts)
 		- More grounded fog color(less arbitrary) but still looks nice
 		- Made baseFogColor a more realistic range/color
+- 0.3.2.0, 2027/12/13-17 General changes
+	- Optimize away sin/cos in pcf shadow loop
+	- Made shadow sample manual, not automatic, as automatic was bad
+	- Fixed not using sky light as shadowing factor too
+	- Fix cave light leaks
+	- Optimized Vertex to Fragment stage varyings to use less memory a tiny bit, but didnt do the most, no bit packing cuz didnt wanna premature optimize
+	- Made AO work properly

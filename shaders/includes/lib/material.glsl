@@ -2,12 +2,13 @@
 #define material_glsl
 #include "/includes/lib/pbr.glsl"
 #include "/includes/lib/space_conversion.glsl"
+#include "/includes/func/encodeDecodeNormals.glsl"
 
 struct Material { //Note, order affects  memory
     vec3 albedo;
     float roughness;
 
-    vec3 normals; // NOTE!: This is in viewSpace where as gbuffers store normals in playerSpace
+    vec3 normals; // view space, gbuffers store in world space so its stable and doesnt change when camera rotates
     float emission;
 
     vec3 f0;
@@ -26,7 +27,10 @@ Material Mat(vec3 albedo, vec4 gbuffer0, vec4 gbuffer1) {
     bool isPorosity = false;
     float porosity = readPorosity(gbuffer0.b, isPorosity);
     float emission = readEmission(gbuffer0.a);
-    vec3 normals = worldToViewDir(readNormals(gbuffer1.rg));
+    vec3 normals = worldToViewDir(decodeNormals(gbuffer1.rg));
+    float ao = gbuffer1.b;
+    float height = gbuffer1.a;
+    
 
     return Material(
         albedo, 
@@ -40,8 +44,8 @@ Material Mat(vec3 albedo, vec4 gbuffer0, vec4 gbuffer1) {
 
         isPorosity ? porosity : 0, // Porosity
         !isPorosity ? porosity : 0, // SSS
-        0, // AO
-        0 // Height
+        ao, // AO
+        height // Height
     );
 }
 

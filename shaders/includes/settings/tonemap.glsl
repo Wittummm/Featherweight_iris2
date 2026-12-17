@@ -4,6 +4,6 @@
 #define REINHARD 1
 #define SBDT 2
 #define AGX 3
-#define Tonemapper AGX // [None SBDT REINHARD AGX]
+#define Tonemapper SBDT // [None SBDT REINHARD AGX]
 
 #endif

@@ -93,7 +93,6 @@ uniform mat4 shadowModelView; // must need shadow pass to exist, work
 uniform mat4 shadowModelViewInverse; // must need shadow pass to exist, work
 uniform mat4 shadowProjection; // must need shadow pass to exist, work
 uniform mat4 shadowProjectionInverse; // must need shadow pass to exist, work
-uniform mat3 normalMatrix;
 
 #include "/includes/shared/custom_pipeline.glsl"
 #include "/includes/settings/base.glsl"

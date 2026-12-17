@@ -36,6 +36,7 @@ void applyFog(inout vec3 color, float dist, vec3 fogColor, vec3 dirWorld, float 
 		float borderFog = calcBorderFog(dist*oneOverRenderDistance);
 		transmittance *= borderFog;
 	}
+	if (transmittance.x == -1) return;
 
 	fogColor = lerp(fogColor, fogColor*light, transmittance); // Account for lighting, but not in fogged areas because it looks wrong with vanilla AO.
 	applyFog(color, transmittance, fogColor);

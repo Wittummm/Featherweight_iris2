@@ -1,6 +1,5 @@
 #ifndef pbr_glsl
 #define pbr_glsl
-#include "/includes/func/readWriteNormals.glsl"
 
 ///////////////////////////////////////
 
@@ -103,6 +102,4 @@ vec3 readReflectance(float reflectance, vec3 albedo) {
 float writeReflectanceFromF0(float f0) {
     return f0*0.8980392156862745;
 }
-
-
 #endif

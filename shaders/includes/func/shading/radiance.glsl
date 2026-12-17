@@ -71,6 +71,7 @@ vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel, out 
 	vec3 albedo = material.albedo;
 	float emission = material.emission;
 	float metallic = material.metallic;
+	float ao = material.ao;
 
 	float localLight = lightLevel.x;
 	float skyLight = lightLevel.y;
@@ -83,10 +84,10 @@ vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel, out 
 	vec3 light = NdotL > 0.002 ? gatherLightSamples(viewToCamera(posView), normals) : vec3(0);
 	//
 
-	vec3 reflectedRadiance = directBRDF*NdotL*lightIrradiance*light; // PBR realistic
+	vec3 reflectedRadiance = directBRDF*NdotL*lightIrradiance*light*skyLight; // PBR realistic, except skylight factor
 	vec3 emittedRadiance = emission*EmissionStrength*albedo; // PBR realistic
 
-	vec3 indirectDiffuse = (1-metallic) * ((1-emission)*localLight*LocalLightColor + skyLight*baseFogColor)*albedo; // PBR unrealistic
+	vec3 indirectDiffuse = (1-metallic) * ((1-emission)*localLight*mix(1-VanillaAOStrengthLocal, 1, ao)*LocalLightColor + skyLight*mix(1-VanillaAOStrengthSky, 1, ao)*baseFogColor)*albedo; // PBR unrealistic cuz lightmap isnt realistic
 
 	outData.visibility = light;
 	outData.NdotL = NdotL;
