@@ -16,7 +16,8 @@ Eye = nits = cd/m2
 ### Shader programs
 Names listed here are final(iris facing) program names
 - `setup10-12` build sky luts
-- `prepare10`, prepare sky values
+- `prepare10a-d`, prepare sky values
+- `prepare10_e`, prepare sky sh
 - `deferred20`, shade pass
 - `composite85` build luminance histogram
 - `composite86` resolve luminance histogram

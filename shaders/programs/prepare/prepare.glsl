@@ -13,4 +13,5 @@ void main() {
     // NOTE: Cuz we cant change the shadow light direction, we have to fade it to night before it switches the shadow light from sun to moon, TODOIMPROCE: ideally it should switch when there is no more sun radiance left
     float t = clamp(sunDirectionWorld.y / 0.01, 0, 1);
     lightIrradiance = lerp(lunarIrradiance, solarIrradiance, t*t*t); // Artistic fading
+    groundIrradiance = lightIrradiance * groundAlbedo * max(lightDirection.y, 0);
 }

@@ -9,7 +9,7 @@
 #include "/includes/func/color/srgb_conversion.glsl"
 #include "/includes/func/fog/applyFog.glsl"
 #include "/includes/func/fog/calcFogColor.glsl"
-
+#include "/includes/settings/debug.glsl"
 
 /*
 New varyings
@@ -106,5 +106,6 @@ void main() {
 		applyFog(Scene.rgb, dist, calcFogColor(dirWorld, dist), dirWorld, lightLevel.y);
 	#endif
 	
+	if (_WhiteAlbedo) Scene.rgb = vec3(1);
 	Scene = writeScene(Scene);
 }

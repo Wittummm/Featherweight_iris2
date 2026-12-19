@@ -72,3 +72,8 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 	- Fix cave light leaks
 	- Optimized Vertex to Fragment stage varyings to use less memory a tiny bit, but didnt do the most, no bit packing cuz didnt wanna premature optimize
 	- Made AO work properly
+- 0.4.0.0, 2027/12/17-19, Diffuse IBL
+	- Added Spherical Harmonics Sky Indirect Diffuse lighting
+		- No specular sky lighting yet(cuz its harder, split sun approximation)
+	- Added area light support for sun/moon instead of assume point light 
+		- SpecularQuality: 3 options, point, sphere simple, sphere better. sphere better does 87% more cycles than simple

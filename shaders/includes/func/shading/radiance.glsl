@@ -14,6 +14,8 @@
 #include "/includes/lib/space_conversion.glsl"
 #include "/includes/lib/shadows/shadow.glsl"
 #include "/includes/lib/pbr.glsl"
+
+#include "/includes/func/spherical_harmonics.glsl"
 /*
 Naming:
 V - surface to eye/view
@@ -33,7 +35,7 @@ vec3 calcRadiance(Material material, float VdotH, float NdotL, float NdotV, floa
     float alpha = material.roughness;
     float alpha2 = alpha*alpha;
 
-    vec3 specular = SpecularEnabled ? calcSpecular(material.f0, material.roughness, VdotH, NdotL, NdotV, NdotH) : vec3(0.0);
+    vec3 specular = SpecularEnabled ? calcSpecular(material.f0, material.roughness, VdotH, NdotL, NdotV, NdotH, LdotV) : vec3(0.0);
     vec3 diffuse = material.metallic >= 1 ? vec3(0) : calcDiffuse(material.albedo, alpha, material.f0.r, LdotV, NdotL, NdotV, NdotH);
 
     return specular + diffuse;
@@ -79,15 +81,16 @@ vec3 calcRadiance(vec3 posView, vec3 l, Material material, vec2 lightLevel, out 
 	float NdotL = 0;
 	vec3 directBRDF = calcRadiance(material, v, l, NdotL);
 	// shadow
-
 	vec3 shadowOffset = getPixelization(ShadowPixelization) > 0 ? viewToWorldDir(normals) : vec3(0);
 	vec3 light = NdotL > 0.002 ? gatherLightSamples(viewToCamera(posView), normals) : vec3(0);
 	//
 
 	vec3 reflectedRadiance = directBRDF*NdotL*lightIrradiance*light*skyLight; // PBR realistic, except skylight factor
 	vec3 emittedRadiance = emission*EmissionStrength*albedo; // PBR realistic
+	
+	vec3 skyIndirectDiffuse = evalSH(skySHCoefficients, material.normalsWorld);
 
-	vec3 indirectDiffuse = (1-metallic) * ((1-emission)*localLight*mix(1-VanillaAOStrengthLocal, 1, ao)*LocalLightColor + skyLight*mix(1-VanillaAOStrengthSky, 1, ao)*baseFogColor)*albedo; // PBR unrealistic cuz lightmap isnt realistic
+	vec3 indirectDiffuse = (1-metallic) * ((1-emission)*localLight*mix(1-VanillaAOStrengthLocal, 1, ao)*LocalLightColor + skyLight*mix(1-VanillaAOStrengthSky, 1, ao)*skyIndirectDiffuse)*albedo; // PBR unrealistic cuz lightmap isnt realistic
 
 	outData.visibility = light;
 	outData.NdotL = NdotL;

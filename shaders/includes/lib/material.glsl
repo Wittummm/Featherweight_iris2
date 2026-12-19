@@ -9,6 +9,7 @@ struct Material { //Note, order affects  memory
     float roughness;
 
     vec3 normals; // view space, gbuffers store in world space so its stable and doesnt change when camera rotates
+    vec3 normalsWorld;
     float emission;
 
     vec3 f0;
@@ -27,7 +28,7 @@ Material Mat(vec3 albedo, vec4 gbuffer0, vec4 gbuffer1) {
     bool isPorosity = false;
     float porosity = readPorosity(gbuffer0.b, isPorosity);
     float emission = readEmission(gbuffer0.a);
-    vec3 normals = worldToViewDir(decodeNormals(gbuffer1.rg));
+    vec3 normals = decodeNormals(gbuffer1.rg);
     float ao = gbuffer1.b;
     float height = gbuffer1.a;
     
@@ -36,7 +37,8 @@ Material Mat(vec3 albedo, vec4 gbuffer0, vec4 gbuffer1) {
         albedo, 
         roughness, 
 
-        normals, 
+        worldToViewDir(normals),
+        normals,
         emission,
 
         readReflectance(reflectance, albedo), 

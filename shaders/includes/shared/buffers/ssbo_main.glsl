@@ -12,10 +12,11 @@ layout(std430, binding = 0) buffer mainSSBO {
 	
 	vec3 skyAverageRadiance;
 	vec3 radianceCoefficients[9];
+	vec3 skySHCoefficients[9];
 
 	vec3 baseFogColor;
 	float lightCompensation; 
-	
+	vec3 groundIrradiance;
 };
 
 #endif

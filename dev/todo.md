@@ -1,7 +1,4 @@
 Todo:
-- add sky lighting instead of just from lightmap, maybe use spherical harmonics pre compute
-- add sun/moon reflections
-
 - add back sunrays
 
 - add simple dithering post process option to mitigate banding
@@ -15,6 +12,9 @@ Todo:
 
 - Do (dual kawase) bloom (runs after AA)
 	- Should not accumulate or use TAA as bloom is already mostly stable
+
+- do split sum specular for indirect sky lighting
+	- after bloom cus require writing to "mips"
 
 - add water/liquid rendering
 - add back ssr 
@@ -39,6 +39,7 @@ todo improve:
 
 
 todo after all port:
+- lens flare
 - custom moon path(not practical in Iris)
 - clouds
 	- Normal, and simple volumetric

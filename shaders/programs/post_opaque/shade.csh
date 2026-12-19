@@ -13,12 +13,9 @@ layout (local_size_x = 32, local_size_y = 8) in; // We assume horizontal is more
 #include "/includes/func/fog/calcFogColor.glsl"
 #include "/includes/func/celestial/applySun.glsl"
 #include "/includes/func/celestial/applyMoon.glsl"
+#include "/includes/func/getGroundDistance.glsl"
 
 layout (SCENE_FORMAT) uniform image2D sceneImg;
-
-float getGroundDistance(vec3 rayOrigin, vec3 rayDir, float groundHeight) {
-    return max((groundHeight - rayOrigin.y) / rayDir.y, 0.0);
-}
 
 void main() {
 	if (_DebugPassIndex < DEFERRED_INDEX) return; // For debugging
@@ -61,8 +58,8 @@ void main() {
 		    applySun(scene, dirWorld);
 		    applyMoon(scene, dirWorld);
 		} else { // Render Fog, dont fog sky as already included
-			dist = getGroundDistance(cameraPosition, dirWorld, seaLevel); // Assume flat ground as earth curvature is so big its barely noticeable
-			scene.rgb = lightIrradiance * groundAlbedo * max(dot(vec3(0,1,0), lightDirectionWorld), 0);
+			dist = getGroundDistance(cameraPosition.y, dirWorld.y, seaLevel); // Assume flat ground as earth curvature is so big its barely noticeable
+			scene.rgb = groundIrradiance;
 			
 			applyFog(scene, dist, calcFogColor(dirWorld, dist), dirWorld);
 		}

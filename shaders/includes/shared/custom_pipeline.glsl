@@ -101,6 +101,9 @@ uniform float oneOverLogLuminanceRange;
 uniform float ExposureCompensationExp2;
 uniform float LuminanceScale;
 
+uniform float OneOverSkySHSampleCount;
+uniform float SkySHSampleArea;
+
 // Custom behavior
 #ifdef CUTOUT
     #define discardCutout(color) if (color.a < alphaTestRef) { discard; }

@@ -21,6 +21,7 @@ Dev Notes:
 #ifndef specular_glsl
 #define specular_glsl
 #include "/includes/shared/math_const.glsl"
+#include "/includes/settings/lighting.glsl"
 
 /* These are isolated terms kept for reference, real implementation uses the simplified form instead of isolating them for performance.
 // Trowbridge-Reitz (GGX) [1] (NDF #4)
@@ -62,8 +63,42 @@ float geometricDenom(float NdotM, float k) {
     return (NdotM*(1-k) + k);
 }
 // Trowbridge-Reitz (GGX) [1] (NDF #4)
-float distributionDenom(float NdotH, float alpha2) {
-    return pow(NdotH*NdotH*(alpha2 - 1.0) + 1.0, 2); // has extra pi but we separate it out to optimize
+float distributionDenom(float NdotH2, float alpha2) {
+    return pow(NdotH2*(alpha2 - 1.0) + 1.0, 2); // has extra pi but we separate it out to optimize
+}
+
+// (slide 14) https://www.guerrilla-games.com/media/News/Files/DecimaSiggraph2017.pdf#page=14
+float NdotHSquared(float radiusSin, float radiusCos, float NdotL, float NdotV, float VdotL) {
+        
+    float RdotL = 2.0 * NdotL * NdotV - VdotL;
+    if (RdotL >= radiusCos) return 1.0;
+    
+    float rOverLengthT = radiusSin * inversesqrt(1.0 - RdotL * RdotL);
+    float NdotTr = rOverLengthT * (NdotV - RdotL * NdotL);
+    float VdotTr = rOverLengthT * (2.0 * NdotV * NdotV - 1.0 - RdotL * VdotL);
+
+#if SpecularQuality == SPHERE_BETTER
+    float triple = sqrt(clamp(1.0 - NdotL * NdotL - NdotV * NdotV - VdotL * VdotL + 2.0 * NdotL * NdotV * VdotL, 0, 1));
+        
+    float NdotBr = rOverLengthT * triple, VdotBr = rOverLengthT * (2.0 * triple * NdotV);
+    float NdotLVTr = NdotL * radiusCos + NdotV + NdotTr, VdotLVTr = VdotL * radiusCos + 1.0 + VdotTr;
+    float p = NdotBr * VdotLVTr, q = NdotLVTr * VdotLVTr, s = VdotBr * NdotLVTr;    
+    float xNum = q * (-0.5 * p + 0.25 * VdotBr * NdotLVTr);
+    float xDenom = p * p + s * ((s - 2.0 * p)) + NdotLVTr * ((NdotL * radiusCos + NdotV) * VdotLVTr * VdotLVTr + q * (-0.5 * (VdotLVTr + VdotL * radiusCos) - 0.5));
+    float twoX1 = 2.0 * xNum / (xDenom * xDenom + xNum * xNum);
+    float sinTheta = twoX1 * xDenom;
+    float cosTheta = 1.0 - twoX1 * xNum;
+
+    NdotTr = cosTheta * NdotTr + sinTheta * NdotBr;
+    VdotTr = cosTheta * VdotTr + sinTheta * VdotBr;
+#endif
+
+    float newNdotL = NdotL * radiusCos + NdotTr;
+    float newVdotL = VdotL * radiusCos + VdotTr;
+    float NdotH = NdotV + newNdotL;
+    float HdotH = 2.0 * newVdotL + 2.0;
+    
+    return max(NdotH * NdotH / HdotH, 0);
 }
 
 vec3 calcSpecular(
@@ -72,14 +107,18 @@ vec3 calcSpecular(
 	float VdotH,
 	float NdotL,
 	float NdotV,
-	float NdotH
+	float NdotH,
+	float LdotV
 ) {
-	alpha = max(alpha, 0.005); // To stop divide by zero
+	if (NdotL <= 0.0) return vec3(0.0);
+	float NdotH2 = SpecularQuality == POINT ? NdotH*NdotH : NdotHSquared(sinSunRadiusRadians, cosSunRadiusRadians, NdotL, NdotV, LdotV);
+
+	alpha = max(alpha, 0.0002); // To stop divide by zero
 	float alpha2 = alpha*alpha;
     float k = alpha*0.5;
 
-	vec3 specular = ((alpha2) / (4*PI * distributionDenom(NdotH, alpha2) * geometricDenom(NdotL, k) * geometricDenom(NdotV, k))) * fresnelSchlick(VdotH, f0); // Multiply by vec3 last to keep to floats until last step
-
+	vec3 specular = ((alpha2) / (4*PI * distributionDenom(NdotH2, alpha2) * geometricDenom(NdotL, k) * geometricDenom(NdotV, k))) * fresnelSchlick(VdotH, f0); // Multiply by vec3 last to keep to floats until last step
+	
     return specular;
 }
 

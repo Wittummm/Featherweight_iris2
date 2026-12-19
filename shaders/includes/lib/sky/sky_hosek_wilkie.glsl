@@ -10,7 +10,10 @@ So what do I mean by optimized? This uses values precomputed rather than computi
 #ifndef sky_hosek_wilkie
 #define sky_hosek_wilkie
 
-#include "/includes/settings/sky_hosek_wilkie.glsl" 
+#include "/includes/settings/sky_hosek_wilkie.glsl"
+#include "/includes/settings/fog.glsl"
+#include "/includes/func/getGroundDistance.glsl"
+#include "/includes/func/fog/applyFog.glsl"
 
 /*
 [1] (section 5.4 paragraph 3) States that the lut is a 4d and 3d lut
@@ -84,6 +87,34 @@ vec3 calcSky(float viewDirY) {
 }
 vec3 calcSky(vec3 viewDir) {
 	return calcSky(viewDir.y, dot(lightDirectionWorld, viewDir)); 
+}
+
+// Kinda repeats code in shade.csh, but it doesnt need to as this only needs an approximation
+vec3 calcSkySH(float cosTheta, float cosGamma) {
+	vec3 color = calcSky(cosTheta, cosGamma);
+	if (cosTheta >= fakeCurvature) return color;
+	
+	if (BorderFog == On) {
+		float dist = getGroundDistance(cameraPosition.y, cosTheta, seaLevel);
+		
+		float alpha = calcBorderFog(dist*oneOverRenderDistance);
+		
+		return lerp((color+baseFogColor)*0.5, groundIrradiance, alpha); 
+	}
+	
+	if (AtmosphericFog == On) {
+		float dist = getGroundDistance(cameraPosition.y, cosTheta, seaLevel);
+		return lerp(color, groundIrradiance, calcAtmosphericFog(dist, cosTheta));
+	}
+	
+	return groundIrradiance;
+}
+
+vec3 calcSkySH(float viewDirY) {
+	return calcSkySH(viewDirY, 0); 
+}
+vec3 calcSkySH(vec3 viewDir) {
+	return calcSkySH(viewDir.y, dot(lightDirectionWorld, viewDir)); 
 }
 
 #include "/includes/lib/sky/_hosek_wilkie_solar.glsl"
