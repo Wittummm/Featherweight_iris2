@@ -10,5 +10,6 @@ const vec4 colortex1ClearColor = vec4(0, 0, 0, 0);
 layout(location = 0) out vec4 FinalScene;
 
 void main() {
-    FinalScene.rgb = loadSceneTex(ivec2(gl_FragCoord.xy)).rgb;
+	vec2 pixelPos = gl_FragCoord.xy;
+    FinalScene.rgb = loadSceneTex(ivec2(pixelPos)).rgb;
 }

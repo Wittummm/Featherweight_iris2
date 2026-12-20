@@ -1,14 +1,10 @@
 Todo:
-- add back sunrays
-
-- add simple dithering post process option to mitigate banding
-	- Fullscreen, Lightmap only, Lightmap + Sky
-- Rework gbuffers data
-	- Make Off, Reduced, Full PBR work
-	- see notes, 48 bit gbuffer instead of 64
-
 - Implement fullscreen final pass **TAA**, mainly to learn filtering. so i can use it in the future on noise prone features.
 	- Investigate and study TAA shaders to see how they work. 
+
+- (do this in pc cuz it requires lot of file switching) Rework gbuffers data
+	- Make Off, Reduced, Full PBR work
+	- see notes, 48 bit gbuffer instead of 64
 
 - Do (dual kawase) bloom (runs after AA)
 	- Should not accumulate or use TAA as bloom is already mostly stable
@@ -24,6 +20,7 @@ Todo:
 	- optimized searching
 
 todo improve:
+- (deferred because it has no basis, is arbitrary) add back sunrays
 - biome dependant fog
 	- Change visibility distance, fog tint, etc based on biome color
 - More (Auto) Exposure control

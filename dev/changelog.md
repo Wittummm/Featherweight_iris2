@@ -77,3 +77,7 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 		- No specular sky lighting yet(cuz its harder, split sun approximation)
 	- Added area light support for sun/moon instead of assume point light 
 		- SpecularQuality: 3 options, point, sphere simple, sphere better. sphere better does 87% more cycles than simple
+- 0.4.1.0, 2027/12/19 Dithering, Fixed sh performance
+	- Made Sky SH not use border fog even when border fog on as if looks worse
+	- Improved performance of sh(it was running for whole screen before), and it is now hybrid real time option.
+	- Added optional Dithering to full screen. Forced for lightmap.

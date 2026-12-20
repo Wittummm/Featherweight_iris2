@@ -14,7 +14,7 @@ int shadowSamples = ShadowSamples;
 /// General Shadows
 const float shadowIntervalSize = 1.0;
 
-#define ShadowsEnabled On // [Off On]
+#define ShadowsEnabled false // [false true]
 
 #define ShadowCascadeCount 1 // Is on iris, iris doesnt do csm, means theres one cascade
 const int shadowMapResolution = 420; // [128 192 256 420 512 640 768 896 1024 1280 1536 1792 2048 2560 3072 4096]

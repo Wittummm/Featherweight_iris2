@@ -68,7 +68,7 @@ void main() {
     Scene = textureGrad(albedoAtlas, texCoord, dx, dy);
     discardCutout(Scene); // discard will trash derivatives but not ensure it will terminate, so we store derivatives beforehand.
     Scene = srgbToLinear(vec4(vertColor.rgb, 1) * Scene); // Linearize, as we work in linear rgb
-    LightLevel = writeLight(lightCoord);
+    LightLevel = writeLight(lightCoord, gl_FragCoord.xy);
     
     #ifdef PBR_ENABLED
         mat3 tbn = tbnNormalTangent(decodeNormals(vertNormal), tangent);

@@ -94,15 +94,16 @@ vec3 calcSkySH(float cosTheta, float cosGamma) {
 	vec3 color = calcSky(cosTheta, cosGamma);
 	if (cosTheta >= fakeCurvature) return color;
 	
+	/* NOTE: This is the more "correct" option, but border fog is inherently wrong, thus this also looks wrong. At least according to 4 votes lol. https://discord.com/channels/237199950235041794/286649185468678144/1584080166668345415
 	if (BorderFog == On) {
 		float dist = getGroundDistance(cameraPosition.y, cosTheta, seaLevel);
 		
 		float alpha = calcBorderFog(dist*oneOverRenderDistance);
 		
 		return lerp((color+baseFogColor)*0.5, groundIrradiance, alpha); 
-	}
+	}*/
 	
-	if (AtmosphericFog == On) {
+	if (BorderFog == On || AtmosphericFog == On) {
 		float dist = getGroundDistance(cameraPosition.y, cosTheta, seaLevel);
 		return lerp(color, groundIrradiance, calcAtmosphericFog(dist, cosTheta));
 	}

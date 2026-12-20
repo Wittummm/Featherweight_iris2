@@ -19,6 +19,7 @@ Names listed here are final(iris facing) program names
 - `prepare10a-d`, prepare sky values
 - `prepare10_e`, prepare sky sh
 - `deferred20`, shade pass
+- `composite70` sunrays screen space
 - `composite85` build luminance histogram
 - `composite86` resolve luminance histogram
 - `composite90`, tonemap, expose, srgb conversion (everything after should be non hdr and in srgb)
