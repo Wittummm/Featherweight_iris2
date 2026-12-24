@@ -1,13 +1,12 @@
 Todo:
-- Implement fullscreen final pass **TAA**, mainly to learn filtering. so i can use it in the future on noise prone features.
-	- Investigate and study TAA shaders to see how they work. 
-
-- (do this in pc cuz it requires lot of file switching) Rework gbuffers data
-	- Make Off, Reduced, Full PBR work
-	- see notes, 48 bit gbuffer instead of 64
-
 - Do (dual kawase) bloom (runs after AA)
 	- Should not accumulate or use TAA as bloom is already mostly stable
+
+
+- (do this in pc cuz it requires lot of file switching) Rework gbuffers data
+	- Seaprate albedo from scene fbo, gbuffers write albedo, then deferred reads albedo and writes to scene, then tonemap reads scene snd write back to albedo(cuz rgb8 has more precision)
+	- Make Off, Reduced, Full PBR work
+	- see notes, 48 bit gbuffer instead of 64
 
 - do split sum specular for indirect sky lighting
 	- after bloom cus require writing to "mips"
@@ -33,7 +32,8 @@ todo improve:
 - Implement hillaire sky & atmosphere
 - (After real bloom pass) add "fake" bloom to sun and moon when real bloom is off
 - Currently forward rendered objects dont sctually need to write to gbuffers as it isnt used, ao can remove to improve performance
-
+- TAA, CAS + look into storing a history length bufffer
+	- https://discord.com/channels/237199950235041794/736928196162879510/1584787442680991795
 
 todo after all port:
 - lens flare

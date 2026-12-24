@@ -8,13 +8,18 @@
 /*
 const int colortex0Format = R11F_G11F_B10F;
 */
+/*
+const int colortex3Format = R11F_G11F_B10F;
+const bool colortex3Clear = false;
+*/
 #define SCENE_FORMAT r11f_g11f_b10f  // Must be lowercase, or else will fail on some drivers // should find a better place to put this in
 
 // Uniforms
 /// POINT: Even though these are built in uniforms, they are put here as they are non static, the samplers require changing type according to texture format ie `usampler2D` and `sampler2D`
-uniform sampler2D colortex0;
-uniform sampler2D colortex1;
-uniform usampler2D colortex2;
+uniform sampler2D colortex0; // Scene
+uniform sampler2D colortex1; // Lightmap
+uniform usampler2D colortex2; // PBR data
+uniform sampler2D colortex3; // Scene Accumulation 
 
 uniform sampler3D hosekWilkieCoefficientLUTTex;
 uniform sampler3D hosekWilkieRadianceLUTTex;
@@ -104,6 +109,9 @@ uniform float LuminanceScale;
 uniform float OneOverSkySHSampleCount;
 uniform float SkySHSampleArea;
 
+uniform int jitterIndex;
+uniform vec2 pixelJitter;
+
 // Custom behavior
 #ifdef CUTOUT
     #define discardCutout(color) if (color.a < alphaTestRef) { discard; }
@@ -130,6 +138,8 @@ float log10(float x) {
 #define lightImg colorimg1
 #define gbufferTex colortex2
 #define gbufferImg colorimg2
+#define sceneAccumTex colortex3
+#define sceneAccumImg colorimg3
 
 #define shadowMap shadowtex0
 #define shadowMapFiltered shadowtex0HW

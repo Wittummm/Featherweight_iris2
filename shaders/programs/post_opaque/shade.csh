@@ -4,7 +4,7 @@ layout (local_size_x = 32, local_size_y = 8) in; // We assume horizontal is more
 
 #include "/includes/settings/pbr.glsl"
 #include "/includes/func/reconstructZ.glsl"
-#include "/includes/func/depthToViewPos.glsl"
+#include "/includes/func/depthToPosView.glsl"
 #include "/includes/lib/lighting.glsl"
 #include "/includes/lib/material.glsl"
 #include "/includes/lib/sky/sky_hosek_wilkie.glsl"
@@ -27,7 +27,7 @@ void main() {
     vec3 scene = vec3(0);
 
 	float depth = loadOpaqueDepthTex(pixelPos);
-    vec3 posView = depthToViewPos(fragCoord, depth);
+    vec3 posView = depthToPosView(fragCoord, depth);
     bool isSky = depth >= 1;
     
 	vec3 posCamera = viewToCamera(posView);

@@ -3,13 +3,14 @@ layout (local_size_x = 8, local_size_y = 8) in;
 #include "/includes/lib/text_renderer.glsl"
 #include "/includes/lib/material.glsl"
 #include "/includes/lib/shadows/shadow.glsl"
-#include "/includes/func/depthToViewPos.glsl"
+#include "/includes/func/depthToPosView.glsl"
 #include "/includes/func/linearizeDepth.glsl"
 #include "/includes/settings/debug.glsl"
 #include "/includes/settings/pbr.glsl"
 #include "/includes/lib/sky/sky_hosek_wilkie.glsl"
 #include "/includes/func/color/srgb_conversion.glsl"
 #include "/includes/func/cameraWeighing.glsl"
+#include "/includes/func/tonemap.glsl"
 
 layout(SCENE_FORMAT) uniform image2D sceneImg;
 layout (GBUFFER_FORMAT) uniform uimage2D gbufferImg;
@@ -76,7 +77,7 @@ void main() {
 
     vec4 color = vec4(-1);
     float depth = loadDepthTex(coord);
-    vec3 posView = depthToViewPos(fragCoord, depth);
+    vec3 posView = depthToPosView(fragCoord, depth);
     vec3 posPlayer = viewToCamera(posView); 
 
     ivec2 t;
@@ -133,6 +134,13 @@ void main() {
         t = moveTo(_ShowLightLevel, coord);
         if (clip(t, _ShowLightLevel)) {
             color.rgb = vec3(loadLightTex(t).xy, 0);
+        }
+        
+        t = moveTo(_ShowSceneAccumulation, coord);
+        if (clip(t, _ShowSceneAccumulation)) {
+			color.rgb = readScene(loadSceneAccumTex(t).xyz)*exposure;
+			bool shouldSRGB = tonemap(color.rgb, Tonemapper);
+			if (!shouldSRGB) color.rgb = srgbToLinear(color.rgb); // Undo rgb by tonemapper cuz we'll do it at the end.
         }
         
         t = moveTo(_ShowSkyLUT, coord);

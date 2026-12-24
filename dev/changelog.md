@@ -81,3 +81,8 @@ Major.Minor.Revision.Patch.Tag, pre v1 versions are highly volatile.
 	- Made Sky SH not use border fog even when border fog on as if looks worse
 	- Improved performance of sh(it was running for whole screen before), and it is now hybrid real time option.
 	- Added optional Dithering to full screen. Forced for lightmap.
+- 0.5.0.0, 2027/12/20-24. TAA
+	- Color Clamping
+	- Variance Clipping
+	- No Bicubic sampling as too expensive compared to tiny visual improvement
+	- Too lazy to add CAS

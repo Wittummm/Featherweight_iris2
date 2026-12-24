@@ -45,6 +45,15 @@ vec3 loadSceneTex(ivec2 pos) {
 vec3 loadSceneTex(ivec2 pos, int lod) {
 	return texelFetch(sceneTex, pos, lod).rgb;
 }
+vec3 sampleSceneAccumTex(vec2 coord) {
+	return texture(sceneAccumTex, coord).rgb;
+}
+vec3 loadSceneAccumTex(ivec2 pos) {
+	return texelFetch(sceneAccumTex, pos, 0).rgb;
+}
+vec3 loadSceneAccumTex(ivec2 pos, int lod) {
+	return texelFetch(sceneAccumTex, pos, lod).rgb;
+}
 
 #include "/includes/func/buffers/readWriteGBuffer.glsl"
 void sampleGBufferTex(vec2 coord, out vec4 gbuffer0, out vec4 gbuffer1) {
@@ -55,7 +64,7 @@ void loadGBufferTex(ivec2 pos, out vec4 gbuffer0, out vec4 gbuffer1) {
 }
 
 vec2 writeLight(vec2 coord, vec2 pixelPos) {
-	return sqrt(coord) + ign(pixelPos)/255.0 - 0.5/255.0;
+	return sqrt(coord) + ign1(pixelPos)/255.0 - 0.5/255.0;
 }
 vec4 sampleLightTex(vec2 coord) {
 	vec2 light = texture(lightTex, coord).rg;

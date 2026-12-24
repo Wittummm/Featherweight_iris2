@@ -14,7 +14,7 @@ int shadowSamples = ShadowSamples;
 /// General Shadows
 const float shadowIntervalSize = 1.0;
 
-#define ShadowsEnabled false // [false true]
+#define ShadowsEnabled true // [false true]
 
 #define ShadowCascadeCount 1 // Is on iris, iris doesnt do csm, means theres one cascade
 const int shadowMapResolution = 420; // [128 192 256 420 512 640 768 896 1024 1280 1536 1792 2048 2560 3072 4096]
@@ -51,7 +51,7 @@ float ShadowFadeStart = ShadowFadeShape == CIRCLE ? SHADOW_FADE_START * circleCo
 float ShadowSoftnessFadeStart = ShadowFadeShape == CIRCLE ? SHADOW_SOFTNESS_FADE_START * circleCompensation : SHADOW_SOFTNESS_FADE_START;
 
 // ShadowColor is not realtime because realtime has a small performance degradation, on my device 1-3 fps
-#define SHADOW_COLOR On // [Off On] Takes 1-2 more samples per pixel
+#define SHADOW_COLOR Off // [Off On] Takes 1-2 more samples per pixel
 /*
 const int shadowcolor0Format = RGB565;
 */

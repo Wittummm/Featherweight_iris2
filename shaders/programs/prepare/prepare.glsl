@@ -14,4 +14,5 @@ void main() {
     float t = clamp(sunDirectionWorld.y / 0.01, 0, 1);
     lightIrradiance = lerp(lunarIrradiance, solarIrradiance, t*t*t); // Artistic fading
     groundIrradiance = lightIrradiance * groundAlbedo * max(lightDirection.y, 0);
+	viewToWorldNormalMatrix = mul(mat3(gbufferModelView), mat3(gbufferModelViewInverse)); // View to World
 }

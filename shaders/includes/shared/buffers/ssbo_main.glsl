@@ -17,6 +17,7 @@ layout(std430, binding = 0) buffer mainSSBO {
 	vec3 baseFogColor;
 	float lightCompensation; 
 	vec3 groundIrradiance;
+	mat3 viewToWorldNormalMatrix;
 };
 
 #endif

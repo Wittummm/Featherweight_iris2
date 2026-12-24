@@ -16,7 +16,6 @@ vec3 decodeNormals(vec2 f) {
 #define octWrap(v) (1.0 - abs(v.yx)) * sign(v)
 
 vec2 encodeNormals(vec3 n) {
-    n = normalize(n + 1e-6);
     n /= ( abs( n.x ) + abs( n.y ) + abs( n.z ) );
     n.xy = n.z > 0.0 ? n.xy : octWrap( n.xy );
     return n.xy * 0.5 + 0.5;

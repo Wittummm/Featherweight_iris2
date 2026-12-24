@@ -11,6 +11,7 @@ Eye = nits = cd/m2
 - `scene` R11 G11 B10
 - `light` RG8, local light, sky light(indirect)
 - `gbuffers` R32UI / RG32UI, semi/ full PBR
+- `sceneAccumulation` same as `scene` but for taa accumulation
 - `shadowColor` RGB565, stores transmitted rgb(premultiplied)
 
 ### Shader programs

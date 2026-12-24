@@ -1,7 +1,9 @@
 #include "/includes/shared/version.glsl"
 
 #include "/includes/settings/pbr.glsl"
+#include "/includes/settings/taa.glsl"
 #include "/includes/func/encodeDecodeNormals.glsl"
+#include "/includes/lib/noise.glsl"
 
 in vec4 at_tangent;
 
@@ -23,6 +25,9 @@ flat out vec4 tangent;
 void main() {
 	vec3 posView = mul(modelViewMatrix, vaPosition).xyz;
 	vec4 posClip = mul(projectionMatrix, vec4(posView, 1));
+	
+	if (TAA) posClip.xy += pixelJitter;
+	
 	gl_Position = posClip;
 	//////////
 	#if !(defined PROGRAM_GEOMETRY_SKY_BASIC || defined PROGRAM_GEOMETRY_SKY_TEXTURED)
@@ -32,11 +37,10 @@ void main() {
 	
 	texCoord = vaUV;
 	vertColor = vaColor.rgb;
-	
-	mat3 t = mul(normalMatrix, mat3(gbufferModelViewInverse));
-	vertNormal = encodeNormals(mul(t, vaNormal));
+
+	vertNormal = encodeNormals(mul(viewToWorldNormalMatrix, vaNormal));
 	#ifdef PBR_ENABLED
-		tangent.xyz = normalize(mul(t, at_tangent.xyz));
+		tangent.xyz = normalize(mul(viewToWorldNormalMatrix, at_tangent.xyz));
 		tangent.w = at_tangent.w;
 	#endif
 }

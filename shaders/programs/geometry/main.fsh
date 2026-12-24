@@ -62,10 +62,11 @@ mat3 tbnNormalTangent(vec3 normal, vec4 tangent) {
 #endif
 
 void main() {
-	vec2 dx = dFdx(texCoord);
-	vec2 dy = dFdy(texCoord);
+    vec2 uv = texCoord;
+	vec2 dx = dFdx(uv);
+	vec2 dy = dFdy(uv);
 
-    Scene = textureGrad(albedoAtlas, texCoord, dx, dy);
+    Scene = textureGrad(albedoAtlas, uv, dx, dy);
     discardCutout(Scene); // discard will trash derivatives but not ensure it will terminate, so we store derivatives beforehand.
     Scene = srgbToLinear(vec4(vertColor.rgb, 1) * Scene); // Linearize, as we work in linear rgb
     LightLevel = writeLight(lightCoord, gl_FragCoord.xy);
@@ -73,8 +74,8 @@ void main() {
     #ifdef PBR_ENABLED
         mat3 tbn = tbnNormalTangent(decodeNormals(vertNormal), tangent);
         
-        vec4 gbuffer0 = textureGrad(specularAtlas, texCoord, dx, dy);
-        vec4 gbuffer1 = textureGrad(normalsAtlas, texCoord, dx, dy);
+        vec4 gbuffer0 = textureGrad(specularAtlas, uv, dx, dy);
+        vec4 gbuffer1 = textureGrad(normalsAtlas, uv, dx, dy);
         
         vec2 normal = (gbuffer1.rg * 2.0) - 1.0;
         gbuffer1.rg = encodeNormals(tbn * reconstructZ(normal * NormalMapStrength)); // Remap normals from texture to view space
